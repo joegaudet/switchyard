@@ -53,5 +53,7 @@ const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)'
     <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
     ·
     <a href="https://joegaudet.com/switchyard/" aria-current="page">switchyard</a>
+    ·
+    <a href="https://joegaudet.com/jig/">Jig</a>
   </footer>
 </template>
