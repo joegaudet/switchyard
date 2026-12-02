@@ -42,6 +42,7 @@ export const pages = [
     ['diagrams', 'Diagrams'],
     ['testing', 'Testing'],
     ['interop', 'xstate and SCXML'],
+    ['design', 'Design a machine'],
   ),
   group('More', ['demos', 'Demos'], ['compare', 'Compared'], ['migrate', 'Migrating']),
 ]

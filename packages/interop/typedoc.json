@@ -1,1 +1,7 @@
-{ "intentionallyNotExported": ["src/xstate.ts:MachineClass", "src/scxml.ts:MachineClass"] }
+{
+  "intentionallyNotExported": [
+    "src/xstate.ts:MachineClass",
+    "src/scxml.ts:MachineClass",
+    "src/orm.ts:MachineClass"
+  ]
+}

@@ -17,7 +17,9 @@
     "scripts/*.mjs",
     "packages/*/addon-main.cjs",
     "packages/*/app/**/*.js",
-    "packages/*/rollup.config.mjs"
+    "packages/*/rollup.config.mjs",
+    "packages/cli/assets/design/template/*.ts",
+    "docs-app/designs/**/*.ts"
   ],
   "exclude": ["packages/*/tests/**/*.legacy.ts", "packages/*/tests/.generated/**"]
 }

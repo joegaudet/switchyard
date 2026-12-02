@@ -9,4 +9,18 @@ npx switchyard import machine.json --name Fetch   # or machine.scxml
 `--legacy` compiles decorators the way Ember apps do. `@switchyard-ts/cli/vite` serves
 `import chart from './fetch.ts?switchyard=svg'` at build time.
 
-Guide: **https://joegaudet.com/switchyard/guide/#/diagrams** · MIT
+## Design a machine
+
+```bash
+npx switchyard design new docs/machines/checkout --title "Checkout machine" --class CheckoutMachine --owner "Web team"
+npx switchyard design check docs/machines/checkout
+npx switchyard design build docs/machines/checkout [--out page.html] [--artifact copy.html]
+```
+
+A design is `machine.ts`, `design.ts` (`defineDesign` from `@switchyard-ts/cli/design`) and
+`ui.html`. `build` writes one page with no outside requests: the rendered UI on the real machine,
+a live chart, a live XML (SCXML) view, the machine as xstate JSON, Mermaid, Drizzle, Prisma and
+server code, and walkthroughs that `check` runs. The type check needs `typescript`.
+
+Guide: **https://joegaudet.com/switchyard/guide/#/diagrams** and
+**https://joegaudet.com/switchyard/guide/#/design** · MIT

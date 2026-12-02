@@ -6,6 +6,7 @@
     <li><code>fromXState(json, implementations)</code>: run an xstate config on Switchyard.</li>
     <li><code>toClassSource(json)</code>: generate a decorated class from an xstate config, the start of a migration. <code>npx switchyard import machine.json --name Fetch</code> does the same.</li>
     <li><code>toScxml(Fetch)</code> and <code>fromScxml(xml)</code>: the W3C format, round-tripped exactly.</li>
+    <li><code>toDrizzle(Order)</code> and <code>toPrisma(Order)</code>: a table or a model with one state column for each region. <code>toRowCodec(Order)</code>: <code>toRow</code> and <code>fromRow</code>, so a server restores the real machine from a row. <a href="#/design">Design a machine</a> shows each of them for one machine.</li>
   </ul>
   <h2>The Stately Inspector</h2>
   <pre><code class="language-typescript">import &lbrace; createBrowserInspector &rbrace; from '@statelyai/inspect'

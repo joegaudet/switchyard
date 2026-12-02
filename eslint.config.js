@@ -59,6 +59,9 @@ export default tseslint.config(
       'packages/*/tests/**/*.ts',
       'packages/*/tests/**/*.tsx',
       'scripts/*.mjs',
+      // Machine designs: the starter that `switchyard design new` copies, and the guide's examples.
+      'packages/cli/assets/design/template/*.ts',
+      'docs-app/designs/**/*.ts',
       // The Ember addon's entry points: plain JS that Ember's build loads.
       'packages/*/addon-main.cjs',
       'packages/*/app/**/*.js',

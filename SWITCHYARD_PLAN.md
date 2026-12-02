@@ -279,6 +279,27 @@ an `@invoke` method. Leaving the state or stopping the machine cancels it, `sett
 for it, and a task cancelled from outside takes `onError`. Plus a guide page with a live demo,
 and the package listed on the site, README and `llms.txt`.
 
+### Machine designs
+
+`switchyard design new|check|build` (in `@switchyard-ts/cli`) makes one page from a design
+folder: `machine.ts`, `design.ts` (`defineDesign`, from `@switchyard-ts/cli/design`) and
+`ui.html`. The `switchyard-design` skill in `@switchyard-ts/skills` is the workflow for an agent.
+
+- The page has no outside requests, so it works as a file, in the guide and as a claude.ai
+  artifact. `@switchyard-ts/graph` draws the chart; the page has no Mermaid runtime.
+- The JSDoc of the model is the note of each state and the reason of each transition. `check`
+  fails when one is absent. The tours are checks.
+- The SCXML on the page has the chart's state paths as ids and the reasons as comments. `check`
+  reads it back with `fromScxml` and compares it with the model. A design cannot use `@after` or
+  `@invoke`: the app does the work and sends the result as an event.
+- `@switchyard-ts/interop` generates the server targets: `toDrizzle`, `toPrisma` and
+  `toRowCodec`. There is one state column for each region. The server restores the real machine
+  from a row; there is no second transition table. A machine with a history state or a nested
+  parallel state has no row form.
+- `npx switchyard-skills` also writes `.claude/rules/switchyard-state-machines.md`: how to see an
+  implicit state machine.
+- The guide builds two example designs (`docs-app/designs/`) into `guide/designs/`.
+
 ## Risks and open items
 
 - **Methods as events vs run-to-completion.** The decorator replaces the method with a

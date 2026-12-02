@@ -24,6 +24,10 @@
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
     },
+    "./design": {
+      "types": "./dist/design.d.ts",
+      "default": "./dist/design.js"
+    },
     "./vite": {
       "types": "./dist/vite.d.ts",
       "default": "./dist/vite.js"
@@ -32,6 +36,7 @@
   },
   "files": [
     "dist",
+    "assets",
     "CHANGELOG.md",
     "README.md",
     "LICENSE"

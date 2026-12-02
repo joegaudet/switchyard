@@ -209,3 +209,18 @@ html {
 .matrix th:not(:first-child) {
   text-align: center;
 }
+
+/* A machine design page, built by `switchyard design build`, in a frame. */
+.design-frame {
+  display: block;
+  width: 100%;
+  height: min(84vh, 960px);
+  margin: 1rem 0 1.5rem;
+  border: 1px solid var(--pico-muted-border-color);
+  border-radius: 0.75rem;
+  background: var(--pico-card-background-color);
+}
+
+.design-frame.is-part {
+  height: 660px;
+}

@@ -1,0 +1,1464 @@
+<!doctype html>
+<html lang="en">
+  <meta charset="utf-8" />
+  <title>{{TITLE}}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="generator" content="switchyard design" />
+  <style>
+    /* A machine design: one page that runs a Switchyard machine. The colors are the Switchyard
+   guide's: indigo and amber on slate. Each token has a light and a dark value. */
+    :root {
+      --sd-bg: #f8fafc;
+      --sd-surface: #ffffff;
+      --sd-ink: #0f172a;
+      --sd-text: #1e293b;
+      --sd-muted: #64748b;
+      --sd-line: #e2e8f0;
+      --sd-line-strong: #cbd5e1;
+      --sd-chip: #f1f5f9;
+      --sd-sunk: #f8fafc;
+      --sd-accent: #4f46e5;
+      --sd-accent-ink: #4338ca;
+      --sd-accent-soft: #e0e7ff;
+      --sd-on-accent: #ffffff;
+      --sd-amber: #f59e0b;
+      --sd-ok: #15803d;
+      --sd-ok-bg: #dcfce7;
+      --sd-danger: #b91c1c;
+      --sd-preview: #0e7c7b;
+      --sd-preview-soft: #d7f0ef;
+      --sd-flash: #fef3c7;
+      --sd-edge: #8a8f9c;
+      --sd-xml-tag: #4338ca;
+      --sd-xml-attr: #0e7c7b;
+      --sd-xml-comment: #64748b;
+      --sd-sans:
+        Inter, system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+      --sd-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      --sd-r-sm: 6px;
+      --sd-r-md: 10px;
+      --sd-shadow: 0 1px 2px rgb(15 23 42 / 0.06), 0 4px 16px rgb(15 23 42 / 0.06);
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme='light']) {
+        --sd-bg: #0b1120;
+        --sd-surface: #111a2e;
+        --sd-ink: #f8fafc;
+        --sd-text: #e2e8f0;
+        --sd-muted: #94a3b8;
+        --sd-line: #1e293b;
+        --sd-line-strong: #334155;
+        --sd-chip: #16213a;
+        --sd-sunk: #0d1526;
+        --sd-accent: #6366f1;
+        --sd-accent-ink: #c7d2fe;
+        --sd-accent-soft: #272a6b;
+        --sd-on-accent: #ffffff;
+        --sd-ok: #86efac;
+        --sd-ok-bg: #14321f;
+        --sd-danger: #fca5a5;
+        --sd-preview: #4cc9c7;
+        --sd-preview-soft: #173b3b;
+        --sd-flash: #3d3416;
+        --sd-edge: #7c8496;
+        --sd-xml-tag: #a5b4fc;
+        --sd-xml-attr: #4cc9c7;
+        --sd-xml-comment: #94a3b8;
+        --sd-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+        color-scheme: dark;
+      }
+    }
+    :root[data-theme='dark'] {
+      --sd-bg: #0b1120;
+      --sd-surface: #111a2e;
+      --sd-ink: #f8fafc;
+      --sd-text: #e2e8f0;
+      --sd-muted: #94a3b8;
+      --sd-line: #1e293b;
+      --sd-line-strong: #334155;
+      --sd-chip: #16213a;
+      --sd-sunk: #0d1526;
+      --sd-accent: #6366f1;
+      --sd-accent-ink: #c7d2fe;
+      --sd-accent-soft: #272a6b;
+      --sd-on-accent: #ffffff;
+      --sd-ok: #86efac;
+      --sd-ok-bg: #14321f;
+      --sd-danger: #fca5a5;
+      --sd-preview: #4cc9c7;
+      --sd-preview-soft: #173b3b;
+      --sd-flash: #3d3416;
+      --sd-edge: #7c8496;
+      --sd-xml-tag: #a5b4fc;
+      --sd-xml-attr: #4cc9c7;
+      --sd-xml-comment: #94a3b8;
+      --sd-shadow: 0 1px 2px rgb(0 0 0 / 0.4), 0 4px 16px rgb(0 0 0 / 0.3);
+      color-scheme: dark;
+    }
+
+    /* ---- the document */
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+    html {
+      scroll-padding-top: 64px;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      background: var(--sd-bg);
+      color: var(--sd-text);
+      font: 15px/1.6 var(--sd-sans);
+      -webkit-text-size-adjust: 100%;
+    }
+    a {
+      color: var(--sd-accent-ink);
+    }
+    code {
+      font: 0.92em var(--sd-mono);
+      background: var(--sd-chip);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+    [hidden] {
+      display: none !important;
+    }
+    .bar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px clamp(16px, 3vw, 32px);
+      background: color-mix(in srgb, var(--sd-bg) 86%, transparent);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--sd-line);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--sd-ink);
+      text-decoration: none;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .brand svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+    .brand-tag {
+      padding: 1px 8px;
+      border-radius: 999px;
+      background: var(--sd-accent-soft);
+      color: var(--sd-accent-ink);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .bar-tools {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .shell {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: clamp(16px, 3vw, 40px);
+      max-width: 1560px;
+      margin: 0 auto;
+      padding: 0 clamp(16px, 3vw, 32px) 64px;
+    }
+    .toc {
+      position: sticky;
+      top: 64px;
+      align-self: start;
+      display: grid;
+      gap: 2px;
+      padding-top: 32px;
+      font-size: 14px;
+    }
+    .toc a {
+      color: var(--sd-muted);
+      text-decoration: none;
+      padding: 4px 10px;
+      border-left: 2px solid var(--sd-line);
+    }
+    .toc a:hover {
+      color: var(--sd-ink);
+      border-left-color: var(--sd-accent);
+    }
+    @media (max-width: 1100px) {
+      .shell {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .toc {
+        display: none;
+      }
+    }
+    .sheet {
+      min-width: 0;
+    }
+    .sheet > header {
+      padding: 36px 0 8px;
+    }
+    .overline {
+      font: 700 12px/1.5 var(--sd-sans);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--sd-accent-ink);
+    }
+    h1 {
+      margin: 6px 0 8px;
+      font-size: clamp(28px, 4vw, 40px);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--sd-ink);
+    }
+    h2 {
+      margin: 0 0 6px;
+      font-size: 22px;
+      letter-spacing: -0.01em;
+      color: var(--sd-ink);
+    }
+    .lead {
+      margin: 0 0 18px;
+      font-size: 17px;
+      color: var(--sd-text);
+      max-width: 70ch;
+    }
+    .meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 28px;
+      margin: 0;
+      padding: 14px 0;
+      border-top: 1px solid var(--sd-line);
+      border-bottom: 1px solid var(--sd-line);
+      font-size: 13.5px;
+    }
+    .meta dt {
+      font: 600 11px/1.5 var(--sd-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+    }
+    .meta dd {
+      margin: 0;
+      color: var(--sd-ink);
+    }
+    .tag {
+      font: 600 12px/1.5 var(--sd-sans);
+      padding: 1px 10px;
+      border-radius: 999px;
+      background: var(--sd-chip);
+      border: 1px solid var(--sd-line-strong);
+    }
+    [data-status='approved'] .tag {
+      background: var(--sd-ok-bg);
+      color: var(--sd-ok);
+      border-color: transparent;
+    }
+    [data-status='in-review'] .tag {
+      background: var(--sd-flash);
+      border-color: transparent;
+    }
+    .sheet > section {
+      padding: 36px 0 0;
+    }
+    .sheet > section > p {
+      margin: 0 0 14px;
+      max-width: 78ch;
+    }
+    .hint {
+      font-size: 13px;
+      color: var(--sd-muted);
+    }
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--sd-line);
+      border-radius: var(--sd-r-md);
+      background: var(--sd-surface);
+    }
+    .table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13.5px;
+    }
+    .table-wrap th,
+    .table-wrap td {
+      text-align: left;
+      vertical-align: top;
+      padding: 7px 12px;
+      border-bottom: 1px solid var(--sd-line);
+    }
+    .table-wrap th {
+      font: 600 11.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+      background: var(--sd-chip);
+    }
+    .table-wrap tr:last-child td {
+      border-bottom: 0;
+    }
+    .table-wrap td.num {
+      white-space: nowrap;
+      font-family: var(--sd-mono);
+      font-size: 12.5px;
+    }
+    .table-wrap code {
+      background: none;
+      padding: 0;
+    }
+    .foot {
+      margin: 40px 0 0;
+      padding-top: 16px;
+      border-top: 1px solid var(--sd-line);
+      font-size: 13px;
+      color: var(--sd-muted);
+    }
+    .sd-hint {
+      font-size: 13.5px;
+      color: var(--sd-muted);
+    }
+    @media (min-width: 720px) {
+      .sd-embed .cols.machine {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+        margin: 0;
+      }
+      .sd-embed .events-scroll {
+        max-height: 440px;
+      }
+    }
+    @media (max-width: 1000px) {
+      /* A narrow frame: the event names only. */
+      .sd-embed .ev span,
+      .sd-embed .panel-head .sd-hint {
+        display: none;
+      }
+    }
+    .sd-embed .view {
+      height: 480px;
+    }
+    /* A frame in a document shows the Machine section alone (`#embed=machine`). */
+    .sd-embed .bar,
+    .sd-embed .toc,
+    .sd-embed .sheet > header,
+    .sd-embed .sheet > section:not(#machine),
+    .sd-embed .foot,
+    .sd-embed #machine > h2,
+    .sd-embed #machine > p {
+      display: none;
+    }
+    .sd-embed .shell {
+      display: block;
+      padding: 0 12px 12px;
+    }
+    .sd-embed .sheet > section {
+      padding-top: 12px;
+    }
+    .sd-ui input[type='text'],
+    .sd-ui input[type='search'],
+    .sd-ui input[type='number'],
+    .sd-ui select,
+    .sd-ui textarea {
+      font: inherit;
+      color: var(--ui-ink);
+      background: var(--ui-surface);
+      border: 1px solid var(--ui-line);
+      border-radius: var(--ui-radius-sm);
+      padding: 5px 8px;
+    }
+    .target-about {
+      margin: 0;
+      font-size: 13px;
+      color: var(--sd-muted);
+    }
+    .target-about:empty {
+      display: none;
+    }
+    .tabs {
+      flex-wrap: wrap;
+    }
+    .tabs button.is-xml {
+      font-weight: 600;
+    }
+    .tabs button.is-xml::after {
+      content: 'live';
+      margin-left: 6px;
+      font: 700 9.5px/1 var(--sd-sans);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: 2px 5px;
+      border-radius: 999px;
+      background: var(--sd-amber);
+      color: #1c1300;
+      vertical-align: 1px;
+    }
+
+    /* The interactive sections need more width than prose. */
+
+    /* ---- controls */
+    .btn {
+      border: 1px solid var(--sd-line-strong);
+      background: var(--sd-surface);
+      color: var(--sd-text);
+      border-radius: var(--sd-r-sm);
+      padding: 6px 12px;
+      font: 500 13px/1.3 var(--sd-sans);
+      cursor: pointer;
+    }
+    .btn:hover:not(:disabled) {
+      border-color: var(--sd-accent);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    .btn.primary {
+      background: var(--sd-accent);
+      border-color: var(--sd-accent);
+      color: var(--sd-on-accent);
+    }
+    .btn.small {
+      padding: 2px 9px;
+      font-size: 12px;
+    }
+    .chip {
+      border: 1px solid var(--sd-line-strong);
+      background: var(--sd-surface);
+      color: var(--sd-text);
+      border-radius: 999px;
+      padding: 4px 12px;
+      font: 500 13px/1.4 var(--sd-sans);
+      cursor: pointer;
+    }
+    .chip:hover {
+      border-color: var(--sd-accent);
+    }
+    .chip[aria-pressed='true'] {
+      background: var(--sd-accent);
+      border-color: var(--sd-accent);
+      color: var(--sd-on-accent);
+    }
+    .sd-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin: 0 0 12px;
+    }
+    .badge-ok {
+      font: 600 12px/1.5 var(--sd-sans);
+      padding: 1px 10px;
+      border-radius: 24px;
+      background: var(--sd-ok-bg);
+      color: var(--sd-ok);
+      white-space: nowrap;
+    }
+
+    /* ---- walkthroughs */
+    .tour {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 2px 16px;
+      align-items: center;
+      background: var(--sd-accent-soft);
+      border-radius: var(--sd-r-md);
+      padding: 10px 14px;
+      margin: 0 0 12px;
+    }
+    .tour p {
+      margin: 0;
+    }
+    .tour-count {
+      font: 600 12px var(--sd-mono);
+      color: var(--sd-accent-ink);
+      white-space: nowrap;
+    }
+    .tour-say {
+      color: var(--sd-ink);
+      font-size: 15px;
+    }
+    .tour-expect {
+      grid-column: 2;
+      font-size: 12.5px;
+      color: var(--sd-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+    }
+    .tour-expect:empty {
+      display: none;
+    }
+    .tour-expect .pass {
+      color: var(--sd-ok);
+    }
+    .tour-expect .fail {
+      color: var(--sd-danger);
+      font-weight: 600;
+    }
+    .tour-nav {
+      display: flex;
+      gap: 6px;
+      grid-row: 1 / span 2;
+      grid-column: 3;
+    }
+    @media (max-width: 640px) {
+      .tour {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .tour-expect,
+      .tour-nav {
+        grid-column: 1;
+        grid-row: auto;
+      }
+    }
+
+    /* ---- panels inside a section */
+    .cols {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
+      gap: 16px;
+      align-items: start;
+      margin: 16px 0 0;
+    }
+    .cols.machine {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 8fr);
+    }
+    @media (max-width: 1100px) {
+      .cols,
+      .cols.machine {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .panel {
+      border: 1px solid var(--sd-line);
+      border-radius: var(--sd-r-md);
+      padding: 12px 14px;
+      min-width: 0;
+      display: grid;
+      gap: 10px;
+      align-content: start;
+      background: var(--sd-surface);
+    }
+    .panel-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 4px 10px;
+    }
+    .panel-title {
+      font: 600 11.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+    }
+
+    /* ---- the rendered UI: a plain frame. The --ui-* tokens follow the page theme. */
+    .sd-stage {
+      position: relative;
+      border: 1px solid var(--sd-line-strong);
+      border-radius: var(--sd-r-md);
+      box-shadow: var(--sd-shadow);
+      background: var(--sd-surface);
+      overflow: hidden;
+    }
+    .sd-stage-bar {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--sd-line);
+      background: var(--sd-chip);
+      font: 500 12px var(--sd-sans);
+      color: var(--sd-muted);
+    }
+    .sd-stage-bar i {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--sd-line-strong);
+      display: inline-block;
+    }
+    .sd-stage-bar span {
+      margin-left: 8px;
+    }
+    .sd-ui {
+      --ui-ink: var(--sd-ink);
+      --ui-muted: var(--sd-muted);
+      --ui-line: var(--sd-line-strong);
+      --ui-surface: var(--sd-surface);
+      --ui-sunk: var(--sd-sunk);
+      --ui-accent: var(--sd-accent);
+      --ui-accent-soft: var(--sd-accent-soft);
+      --ui-on-accent: var(--sd-on-accent);
+      --ui-danger: var(--sd-danger);
+      --ui-ok: var(--sd-ok);
+      --ui-radius: 10px;
+      --ui-radius-sm: 6px;
+      --ui-shadow: 0 8px 28px rgb(15 23 42 / 0.18);
+      position: relative;
+      overflow: auto;
+      padding: 20px 24px;
+      min-height: 200px;
+      font: 14px/1.5 var(--sd-sans);
+      color: var(--ui-ink);
+      background: var(--ui-surface);
+    }
+    .sd-ui:focus-visible {
+      outline: 2px solid var(--sd-accent);
+      outline-offset: -2px;
+    }
+    .sd-ui [hidden] {
+      display: none !important;
+    }
+    .sd-ui table {
+      width: auto;
+      font-size: inherit;
+      margin: 0;
+    }
+    .sd-ui th,
+    .sd-ui td {
+      background: none;
+      border: 0;
+      padding: 0;
+      text-align: left;
+      font-weight: inherit;
+      white-space: normal;
+      color: inherit;
+    }
+    .sd-ui .sd-pop {
+      position: absolute;
+      z-index: 4;
+      display: grid;
+      gap: 2px;
+      min-width: 190px;
+      background: var(--ui-surface);
+      color: var(--ui-ink);
+      border: 1px solid var(--ui-line);
+      border-radius: var(--ui-radius);
+      box-shadow: var(--ui-shadow);
+      padding: 6px;
+      font: 14px/1.5 var(--sd-sans);
+    }
+    .sd-ui .sd-item {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      border: 0;
+      background: transparent;
+      color: var(--ui-ink);
+      text-align: left;
+      padding: 6px 8px;
+      border-radius: var(--ui-radius-sm);
+      cursor: pointer;
+      font: 14px/1.5 var(--sd-sans);
+    }
+    .sd-ui .sd-item:hover {
+      background: var(--ui-accent-soft);
+    }
+    .sd-ui .sd-btn {
+      font: 600 13px/1 var(--sd-sans);
+      padding: 8px 14px;
+      border-radius: var(--ui-radius-sm);
+      border: 1px solid var(--ui-line);
+      background: var(--ui-surface);
+      color: var(--ui-ink);
+      cursor: pointer;
+    }
+    .sd-ui .sd-btn.primary {
+      background: var(--ui-accent);
+      border-color: var(--ui-accent);
+      color: var(--ui-on-accent);
+    }
+    .sd-ui .sd-btn.small {
+      font-size: 12px;
+      padding: 5px 10px;
+    }
+    .sd-ui kbd {
+      font: 11px var(--sd-mono);
+      color: var(--ui-muted);
+      border: 1px solid var(--ui-line);
+      border-radius: 4px;
+      padding: 0 4px;
+    }
+    .sd-ui code {
+      background: none;
+      padding: 0;
+    }
+    .sd-ui [data-send],
+    .sd-ui [data-on] {
+      transition: box-shadow 0.15s;
+    }
+    .sd-ui .sd-cannot {
+      opacity: 0.55;
+    }
+    .sd-ui .sd-linked {
+      box-shadow: 0 0 0 2px var(--sd-preview) !important;
+      border-radius: 6px;
+    }
+    .sd-ui .sd-sent {
+      animation: sent 1.2s ease-out;
+    }
+    @keyframes sent {
+      from {
+        box-shadow: 0 0 0 3px var(--ui-accent);
+      }
+      to {
+        box-shadow: 0 0 0 0 transparent;
+      }
+    }
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      font-size: 13px;
+      margin: 0 0 10px;
+    }
+    .inputs label {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+
+    /* ---- the readout and the actions */
+    .now {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+      gap: 0 16px;
+      margin: 0;
+      font-size: 13px;
+    }
+    .now-row {
+      display: grid;
+      grid-template-columns: 90px minmax(0, 1fr);
+      gap: 6px;
+      padding: 3px 4px;
+      border-bottom: 1px solid var(--sd-line);
+      border-radius: 4px;
+    }
+    .now-row dt {
+      color: var(--sd-muted);
+    }
+    .now-row dd {
+      margin: 0;
+      color: var(--sd-ink);
+      font-weight: 500;
+      overflow-wrap: break-word;
+    }
+    .now-row.is-region dd {
+      font-family: var(--sd-mono);
+      font-size: 12px;
+    }
+    .now-row.is-changed {
+      animation: flash 1.6s ease-out;
+    }
+    @keyframes flash {
+      from {
+        background: var(--sd-flash);
+      }
+      to {
+        background: transparent;
+      }
+    }
+    @media (max-width: 520px) {
+      .now {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    .actions {
+      display: grid;
+      gap: 4px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 13px;
+    }
+    .actions li {
+      display: grid;
+      grid-template-columns: minmax(0, 160px) minmax(0, 1fr);
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      margin: 0;
+    }
+    .actions li code {
+      color: var(--sd-accent-ink);
+      background: none;
+      padding: 0;
+    }
+    .actions li.is-fired {
+      animation: flash 1.6s ease-out;
+    }
+    .actions .kind {
+      font: 500 10.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+      display: block;
+    }
+
+    /* ---- events */
+    .group {
+      display: grid;
+      gap: 6px;
+    }
+    .group-title {
+      font: 600 11.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+    }
+    .evs {
+      display: grid;
+      gap: 4px;
+    }
+    .ev {
+      display: grid;
+      grid-template-columns: minmax(0, auto) minmax(0, 1fr);
+      gap: 2px 10px;
+      align-items: baseline;
+      text-align: left;
+      border: 1px solid var(--sd-line-strong);
+      background: var(--sd-surface);
+      color: var(--sd-text);
+      border-radius: var(--sd-r-sm);
+      padding: 5px 9px;
+      cursor: pointer;
+      font: inherit;
+    }
+    .ev code {
+      background: none;
+      padding: 0;
+      font-weight: 500;
+    }
+    .ev span {
+      font-size: 12px;
+      color: var(--sd-muted);
+    }
+    .ev:hover {
+      border-color: var(--sd-preview);
+    }
+    .ev.cannot {
+      border-style: dashed;
+      opacity: 0.6;
+    }
+    .ev.is-linked {
+      border-color: var(--sd-preview);
+      background: var(--sd-preview-soft);
+    }
+    .events-scroll {
+      display: grid;
+      gap: 14px;
+      max-height: 780px;
+      overflow: auto;
+      padding-right: 4px;
+    }
+    @media (max-width: 1100px) {
+      .events-scroll {
+        max-height: none;
+      }
+    }
+
+    /* ---- the machine views */
+    .view-tools {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 12px;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .tabs {
+      display: inline-flex;
+      border: 1px solid var(--sd-line-strong);
+      border-radius: var(--sd-r-sm);
+      overflow: hidden;
+    }
+    .tabs button {
+      border: 0;
+      background: var(--sd-surface);
+      color: var(--sd-text);
+      padding: 4px 12px;
+      font: 500 12.5px/1.5 var(--sd-sans);
+      cursor: pointer;
+    }
+    .tabs button + button {
+      border-left: 1px solid var(--sd-line-strong);
+    }
+    .tabs button[aria-selected='true'] {
+      background: var(--sd-accent-soft);
+      color: var(--sd-accent-ink);
+      font-weight: 600;
+    }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 14px;
+      font-size: 12px;
+      color: var(--sd-muted);
+      align-items: center;
+    }
+    .key {
+      display: inline-flex;
+      gap: 6px;
+      align-items: center;
+    }
+    .key i {
+      width: 18px;
+      height: 10px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+    .key .k-on {
+      background: var(--sd-accent-soft);
+      border: 2px solid var(--sd-accent);
+    }
+    .key .k-last {
+      height: 3px;
+      background: var(--sd-accent);
+    }
+    .key .k-prev {
+      height: 3px;
+      background: var(--sd-preview);
+    }
+    .zoom {
+      display: inline-flex;
+      gap: 4px;
+      align-items: center;
+    }
+    #zoom-level {
+      font: 500 12px var(--sd-mono);
+      color: var(--sd-muted);
+      min-width: 40px;
+      text-align: center;
+    }
+    .view {
+      position: relative;
+      overflow: auto;
+      height: 720px;
+      border: 1px solid var(--sd-line);
+      border-radius: var(--sd-r-md);
+      background: var(--sd-sunk);
+      overscroll-behavior: contain;
+    }
+    .chart svg {
+      display: block;
+      font: 12px var(--sd-sans);
+      color: var(--sd-text);
+    }
+    .chart .sy-state {
+      cursor: pointer;
+    }
+    .chart .sy-state rect,
+    .chart .sy-state circle {
+      fill: var(--sd-surface);
+      stroke: var(--sd-line-strong);
+      stroke-width: 1.25;
+      transition:
+        fill 0.2s,
+        stroke 0.2s;
+    }
+    .chart .sy-state .sy-inner {
+      fill: none;
+    }
+    .chart .sy-state text {
+      fill: currentColor;
+    }
+    .chart .sy-title {
+      font-weight: 600;
+    }
+    .chart .sy-compound > rect,
+    .chart .sy-parallel > rect {
+      fill: var(--sd-chip);
+    }
+    .chart .sy-active > rect {
+      stroke: var(--sd-accent);
+      stroke-width: 1.5;
+    }
+    .chart .sy-active.sy-atomic > rect {
+      fill: var(--sd-accent-soft);
+      stroke-width: 2;
+    }
+    .chart .sy-active.sy-atomic > text {
+      fill: var(--sd-accent-ink);
+      font-weight: 600;
+    }
+    .chart .sy-noted > rect {
+      stroke: var(--sd-ink);
+      stroke-width: 2;
+      stroke-dasharray: 5 3;
+    }
+    .chart .sy-hinted > rect {
+      stroke: var(--sd-preview);
+      stroke-width: 2.5;
+    }
+    .chart .sy-initial {
+      fill: var(--sd-muted);
+    }
+    .chart .sy-transition {
+      cursor: help;
+    }
+    .chart .sy-transition path {
+      fill: none;
+      stroke: var(--sd-edge);
+      stroke-width: 1.2;
+    }
+    .chart #sy-arrow path {
+      fill: var(--sd-edge);
+      stroke: none;
+    }
+    .chart .sy-label {
+      fill: var(--sd-muted);
+      font-size: 11px;
+    }
+    .chart .sy-any text {
+      fill: var(--sd-muted);
+      font-style: italic;
+    }
+    .chart .sy-last path {
+      stroke: var(--sd-accent);
+      stroke-width: 3;
+    }
+    .chart .sy-last .sy-label {
+      fill: var(--sd-accent-ink);
+      font-weight: 600;
+    }
+    .chart .is-previewing .sy-transition {
+      opacity: 0.15;
+    }
+    .chart .is-previewing .sy-transition.sy-preview {
+      opacity: 1;
+    }
+    .chart .sy-preview path {
+      stroke: var(--sd-preview);
+      stroke-width: 2.6;
+    }
+    .chart .sy-preview .sy-label {
+      fill: var(--sd-preview);
+      font-weight: 600;
+    }
+    .view pre.code {
+      margin: 0;
+      border: 0;
+      border-radius: 0;
+      background: none;
+      padding: 10px 0;
+      font: 12px/1.6 var(--sd-mono);
+      color: var(--sd-text);
+      counter-reset: line;
+      overflow: visible;
+    }
+    .code .ln {
+      display: block;
+      padding: 0 12px 0 52px;
+      position: relative;
+      white-space: pre;
+      border-left: 3px solid transparent;
+    }
+    .code .ln::before {
+      counter-increment: line;
+      content: counter(line);
+      position: absolute;
+      left: 0;
+      width: 40px;
+      text-align: right;
+      color: var(--sd-muted);
+      opacity: 0.6;
+    }
+    .code .ln[data-xml-state] {
+      cursor: pointer;
+    }
+    .code .ln.is-on {
+      background: var(--sd-accent-soft);
+      border-left-color: var(--sd-accent);
+    }
+    .code .ln.is-last {
+      background: color-mix(in srgb, var(--sd-accent) 22%, transparent);
+      border-left-color: var(--sd-accent);
+    }
+    .code .ln.is-preview {
+      background: var(--sd-preview-soft);
+      border-left-color: var(--sd-preview);
+    }
+    .code .t {
+      color: var(--sd-xml-tag);
+    }
+    .code .a {
+      color: var(--sd-xml-attr);
+    }
+    .code .c {
+      color: var(--sd-xml-comment);
+      font-style: italic;
+    }
+    .note {
+      border-top: 1px solid var(--sd-line);
+      padding-top: 10px;
+      display: grid;
+      gap: 6px;
+      font-size: 14px;
+      position: relative;
+    }
+    .note:empty {
+      display: none;
+    }
+    .note p,
+    .note li {
+      margin: 0;
+    }
+    .note h3 {
+      margin: 0;
+      font-size: 17px;
+    }
+    .note-path {
+      font: 500 12px var(--sd-mono);
+      color: var(--sd-muted);
+    }
+    .note-summary {
+      color: var(--sd-ink);
+      font-weight: 500;
+    }
+    .note-label {
+      font: 600 11.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+      margin-top: 4px !important;
+    }
+    .note ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 4px;
+    }
+    .note .reason {
+      color: var(--sd-muted);
+      font-size: 13px;
+    }
+    .note-close {
+      position: absolute;
+      right: 0;
+      top: 6px;
+      border: 0;
+      background: none;
+      font-size: 18px;
+      cursor: pointer;
+      color: var(--sd-muted);
+    }
+    .pill {
+      font: 600 11px var(--sd-sans);
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--sd-accent-soft);
+      color: var(--sd-accent-ink);
+      white-space: nowrap;
+    }
+
+    /* ---- the log */
+    .log {
+      display: grid;
+      gap: 8px;
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      max-height: 560px;
+      overflow: auto;
+    }
+    .entry {
+      border: 1px solid var(--sd-line);
+      border-radius: var(--sd-r-md);
+      padding: 8px 12px;
+      display: grid;
+      gap: 4px;
+      font-size: 13px;
+      margin: 0;
+    }
+    .entry p,
+    .entry li {
+      margin: 0;
+    }
+    .entry-head {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 10px;
+      align-items: baseline;
+    }
+    .entry-head code {
+      font-weight: 600;
+      font-size: 13px;
+    }
+    .origin {
+      font: 500 10.5px/1.5 var(--sd-sans);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--sd-muted);
+      border: 1px solid var(--sd-line-strong);
+      border-radius: 4px;
+      padding: 0 5px;
+    }
+    .entry .none {
+      color: var(--sd-muted);
+      font-style: italic;
+    }
+    .entry ul {
+      margin: 0;
+      padding-left: 18px;
+      display: grid;
+      gap: 3px;
+    }
+    .entry .why {
+      color: var(--sd-muted);
+    }
+    .entry .err {
+      color: var(--sd-danger);
+    }
+    .log:empty::before {
+      content: 'Send an event: use the rendered UI, a walkthrough or the event buttons.';
+      color: var(--sd-muted);
+      font-size: 14px;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .now-row.is-changed,
+      .actions li.is-fired,
+      .sd-ui .sd-sent {
+        animation: none;
+      }
+      .chart .sy-state rect {
+        transition: none;
+      }
+    }
+  </style>
+
+  <div class="bar">
+    <a class="brand" href="https://joegaudet.com/switchyard/"
+      >{{LOGO}}<span>switchyard</span><span class="brand-tag">design</span></a
+    >
+    <div class="bar-tools">
+      <button type="button" class="btn small" id="theme" aria-label="Change the color theme">
+        Theme
+      </button>
+    </div>
+  </div>
+  <div class="shell">
+    <nav class="toc" aria-label="Contents">
+      <a href="#try">Try it</a>
+      <a href="#machine">Machine</a>
+      <a href="#log">Log</a>
+      <a href="#transitions">Transitions and reasons</a>
+      <a href="#changelog">Changelog</a>
+    </nav>
+    <main class="sheet">
+      <header>
+        <div class="overline">State machine design · {{NAME}}</div>
+        <h1>{{TITLE}}</h1>
+        <p class="lead">{{SUMMARY}}</p>
+        <dl class="meta">
+          <div>
+            <dt>Status</dt>
+            <dd data-meta="status" data-status="{{STATUS_KEY}}">
+              <span class="tag">{{STATUS}}</span>
+            </dd>
+          </div>
+          <div>
+            <dt>Owner</dt>
+            <dd data-meta="owner">{{OWNER}}</dd>
+          </div>
+          <div>
+            <dt>Created</dt>
+            <dd data-meta="created"><time>{{CREATED}}</time></dd>
+          </div>
+          <div>
+            <dt>Updated</dt>
+            <dd data-meta="updated"><time>{{UPDATED}}</time></dd>
+          </div>
+          <div>
+            <dt>Checks</dt>
+            <dd data-meta="checks"><span class="badge-ok">{{CHECKS}} pass</span></dd>
+          </div>
+          <div>
+            <dt>Size</dt>
+            <dd data-meta="size">{{COUNTS}}</dd>
+          </div>
+          <div>
+            <dt>Related</dt>
+            <dd data-meta="related">{{LINKS}}</dd>
+          </div>
+        </dl>
+      </header>
+
+      <section id="try">
+        <h2>Try it</h2>
+        <p>
+          The screen below runs on the machine. Use it as a person will, or play a walkthrough. Each
+          walkthrough step that states a result is also a check in the build.
+        </p>
+        <div class="wide">
+          <div class="sd-bar" id="tours"><span class="panel-title">Walkthroughs</span></div>
+          <div id="tour" class="tour" aria-live="polite" hidden>
+            <span id="tour-count" class="tour-count"></span>
+            <p id="tour-say" class="tour-say"></p>
+            <p id="tour-expect" class="tour-expect"></p>
+            <div class="tour-nav">
+              <button type="button" id="tour-back" class="btn">Back</button>
+              <button type="button" id="tour-next" class="btn primary">Next</button>
+              <button type="button" id="tour-close" class="btn" aria-label="Close the walkthrough">
+                Close
+              </button>
+            </div>
+          </div>
+          <div id="inputs" class="inputs" hidden></div>
+          <div class="sd-stage" id="stage">
+            <div class="sd-stage-bar" aria-hidden="true">
+              <i></i><i></i><i></i><span>Rendered UI</span>
+            </div>
+            <div class="sd-ui" data-ui tabindex="0">{{UI}}</div>
+          </div>
+          <div class="cols">
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">State now</span
+                ><span class="sd-hint">Rows that just changed flash.</span>
+              </div>
+              <dl id="now" class="now"></dl>
+            </div>
+            <div class="panel">
+              <div class="panel-head">
+                <span class="panel-title">Actions</span
+                ><span class="sd-hint">What the app does for each emit and action.</span>
+              </div>
+              <ul id="actions" class="actions"></ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="machine">
+        <h2>Machine</h2>
+        <p>
+          Send any event from the console. Point at an event to see the transitions it can take.
+          Click a state for its note and the reason for each transition from it. The XML view is the
+          same machine as SCXML, live, with the reasons as comments. The other tabs show the machine
+          as each target format.
+        </p>
+        <div class="wide cols machine">
+          <div class="panel">
+            <div class="panel-head">
+              <span class="panel-title">Events</span
+              ><span class="sd-hint">A dashed event does nothing now.</span>
+            </div>
+            <div id="events" class="events-scroll"></div>
+            <div class="sd-bar">
+              <button type="button" class="btn" id="reset">Start again</button
+              ><button type="button" class="btn" id="show-xml">View as XML</button>
+            </div>
+          </div>
+          <div class="panel">
+            <div class="view-tools">
+              <div class="tabs" role="tablist" aria-label="Machine view" id="tabs">
+                <button type="button" role="tab" data-tab="chart" aria-selected="true">
+                  Chart
+                </button>
+                <button
+                  type="button"
+                  role="tab"
+                  data-tab="xml"
+                  aria-selected="false"
+                  class="is-xml"
+                >
+                  XML (SCXML)
+                </button>
+              </div>
+              <span class="zoom" id="zoom"
+                ><button type="button" class="btn small" id="zoom-out" aria-label="Zoom out">
+                  −</button
+                ><span id="zoom-level">80%</span
+                ><button type="button" class="btn small" id="zoom-in" aria-label="Zoom in">+</button
+                ><button type="button" class="btn small" id="zoom-fit">Fit</button></span
+              >
+              <button type="button" class="btn small" id="copy" hidden>Copy</button>
+            </div>
+            <div class="legend" id="legend">
+              <span class="key"><i class="k-on"></i> on now</span>
+              <span class="key"><i class="k-last"></i> last event</span>
+              <span class="key"><i class="k-prev"></i> the pointed-at event</span>
+            </div>
+            <p class="target-about" id="target-about"></p>
+            <div class="view chart" id="view-chart" data-view="chart">{{SVG}}</div>
+            <div class="view" id="view-xml" data-view="xml" hidden>
+              <pre class="code" id="xml"></pre>
+            </div>
+            <div class="view" id="view-target" data-view="target" hidden>
+              <pre class="code" id="target"></pre>
+            </div>
+            <div class="note" id="note" aria-live="polite"></div>
+          </div>
+        </div>
+      </section>
+
+      <section id="log">
+        <h2>Log</h2>
+        <p>
+          Each event, newest first: the transitions it took and why, the changes, and the actions it
+          ran.
+        </p>
+        <ol id="log-list" class="log wide"></ol>
+      </section>
+
+      <section id="transitions">
+        <h2>Transitions and reasons</h2>
+        <p>
+          Every transition, and why it occurs. A reason comes from the JSDoc of the event in the
+          model, or from <code>reasons</code> in the design.
+        </p>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>From</th>
+                <th>Event</th>
+                <th>To</th>
+                <th>Reason</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{TRANSITIONS}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="changelog">
+        <h2>Changelog</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Date</th>
+                <th>Author</th>
+                <th>Change</th>
+              </tr>
+            </thead>
+            <tbody>
+              {{CHANGELOG}}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <p class="foot">
+        Built with <code>switchyard design build</code>. The source is <code>machine.ts</code>,
+        <code>design.ts</code> and <code>ui.html</code>.
+        <a href="https://joegaudet.com/switchyard/guide/#/design">How it works</a>.
+      </p>
+    </main>
+  </div>
+  <script type="application/json" id="sd-data">{{DATA}}</script>
+  <script>{{BUNDLE}}</script>
+</html>

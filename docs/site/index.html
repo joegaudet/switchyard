@@ -63,6 +63,14 @@
         font-size: 0.85rem;
         margin-top: 0.5rem;
       }
+      .design-frame {
+        display: block;
+        width: 100%;
+        height: 660px;
+        border: 1px solid var(--pico-muted-border-color);
+        border-radius: 0.75rem;
+        background: var(--pico-card-background-color);
+      }
       .cards {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
@@ -86,6 +94,7 @@
           <li><a href="api/">API</a></li>
           <li><a href="#ember">Ember</a></li>
           <li class="wide-only"><a href="#diagrams">Diagrams</a></li>
+          <li class="wide-only"><a href="#design">Design</a></li>
           <li class="wide-only"><a href="#testing">Testing</a></li>
           <li><a href="https://github.com/joegaudet/switchyard">GitHub</a></li>
         </ul>
@@ -511,6 +520,30 @@ export default class UserCard extends Component {
         </p>
       </section>
 
+      <section id="design">
+        <p class="eyebrow">Design</p>
+        <h2>Try the machine before you build the screen</h2>
+        <p>
+          <code>switchyard design</code> turns a model, its words and a sketch of the UI into one
+          page that runs the real machine: a live chart, a live XML (SCXML) view, the reason for
+          each transition, and walkthroughs that are also checks. The same page shows the machine as
+          xstate JSON, Mermaid, a Drizzle table, a Prisma model and server code. The
+          <code>switchyard-design</code> skill writes one with a coding agent and can publish it as
+          a claude.ai artifact. The example below is an order with payment, as live XML.
+          <a href="guide/#/design">Design a machine →</a>
+        </p>
+        <iframe
+          class="design-frame"
+          src="guide/designs/order.html#tab=xml&amp;embed=machine"
+          title="An order machine as live SCXML: send an event and the active states are marked"
+          loading="lazy"
+        ></iframe>
+        <p>
+          <a href="guide/designs/order.html">Open the order design</a> ·
+          <a href="guide/designs/text-editor.html">Open the text editor design</a>
+        </p>
+      </section>
+
       <section id="testing">
         <p class="eyebrow">Testing</p>
         <h2>The machine already knows what to test</h2>
@@ -566,7 +599,7 @@ export default class UserCard extends Component {
             </tr>
             <tr>
               <td><code>@switchyard-ts/interop</code></td>
-              <td>xstate JSON and SCXML, both ways, and codegen</td>
+              <td>xstate JSON and SCXML, both ways, codegen, Drizzle and Prisma</td>
             </tr>
             <tr>
               <td><code>@switchyard-ts/inspector</code></td>
@@ -574,7 +607,7 @@ export default class UserCard extends Component {
             </tr>
             <tr>
               <td><code>@switchyard-ts/cli</code></td>
-              <td><code>switchyard diagram|export|import</code>, and a Vite plugin</td>
+              <td><code>switchyard diagram|export|import|design</code>, and a Vite plugin</td>
             </tr>
             <tr>
               <td><code>@switchyard-ts/eslint-plugin</code></td>
@@ -585,7 +618,7 @@ export default class UserCard extends Component {
             </tr>
             <tr>
               <td><code>@switchyard-ts/skills</code></td>
-              <td>The authoring skill for coding agents</td>
+              <td>The authoring and design skills for coding agents</td>
             </tr>
           </tbody>
         </table>
