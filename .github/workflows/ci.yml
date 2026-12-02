@@ -62,3 +62,5 @@ jobs:
       - run: pnpm build
       # QUnit in the runner's preinstalled Chrome.
       - run: pnpm test:ember
+      # The pages workflow runs this build. A failure here is a failed deploy after the merge.
+      - run: pnpm guide:build

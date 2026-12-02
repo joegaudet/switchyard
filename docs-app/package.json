@@ -11,7 +11,7 @@
     "build": "pnpm run designs && vite build --outDir ../docs/site/guide --emptyOutDir",
     "start": "pnpm run designs && vite",
     "typecheck": "ember-tsc --noEmit",
-    "designs": "switchyard design build designs/order --out public/designs/order.html && switchyard design build designs/text-editor --out public/designs/text-editor.html"
+    "designs": "node ../packages/cli/dist/cli.js design build designs/order --out public/designs/order.html && node ../packages/cli/dist/cli.js design build designs/text-editor --out public/designs/text-editor.html"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
