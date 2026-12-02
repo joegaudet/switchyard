@@ -1,5 +1,13 @@
 # @switchyard-ts/inspector
 
+## 0.6.0
+
+### Patch Changes
+
+- Updated dependencies [ae80ee0]
+  - @switchyard-ts/interop@0.6.0
+  - @switchyard-ts/core@0.6.0
+
 ## 0.5.0
 
 ### Patch Changes
