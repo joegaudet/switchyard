@@ -1,9 +1,10 @@
-// Copies the shipped skills into a repo's .claude/skills/.
+// Copies the shipped skills and rules into a repo's .claude/.
 import { cpSync, readdirSync } from 'node:fs'
 import { dirname, join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-const assets = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets', 'skills')
+// `assets/skills` goes to `.claude/skills`, and `assets/rules` to `.claude/rules`.
+const assets = join(dirname(fileURLToPath(import.meta.url)), '..', 'assets')
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap(e =>
@@ -11,9 +12,12 @@ function files(dir: string): string[] {
   )
 }
 
-/** Writes the skills into `<repo>/.claude/skills/`, replacing older copies. Returns the paths. */
+/**
+ * Writes the skills into `<repo>/.claude/skills/` and the rules into `<repo>/.claude/rules/`,
+ * replacing older copies. Returns the paths.
+ */
 export function install(repo: string, { dryRun = false }: { dryRun?: boolean } = {}): string[] {
-  const target = join(repo, '.claude', 'skills')
+  const target = join(repo, '.claude')
   const written = files(assets).map(f => join(target, relative(assets, f)))
   if (!dryRun) cpSync(assets, target, { recursive: true })
   return written

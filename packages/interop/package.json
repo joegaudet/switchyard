@@ -49,6 +49,7 @@
   "devDependencies": {
     "@real-enums/core": "^2.2.0",
     "@switchyard-ts/core": "workspace:^",
+    "drizzle-orm": "^0.45.4",
     "xstate": "^5.33.4"
   },
   "dependencies": {

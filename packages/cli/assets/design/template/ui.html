@@ -1,0 +1,24 @@
+<!-- {{TITLE}}: the rendered UI. The data-* attributes connect it to the machine. -->
+<form class="ex-form" onsubmit="return false">
+  <label>Name <input type="text" value="Pier 9 Storage" /></label>
+  <p class="ex-error" data-when="save.failed">The form did not save. Try again.</p>
+  <p data-when="save.saving">Saving…</p>
+  <div>
+    <button type="button" class="sd-btn primary" data-send="submit">Save</button>
+    <span data-when="save.saving"
+      >The API answers with
+      <button type="button" class="sd-btn small" data-send="saved">saved</button> or
+      <button type="button" class="sd-btn small" data-send="failed">failed</button>.</span
+    >
+  </div>
+</form>
+<style>
+  .ex-form {
+    display: grid;
+    gap: 10px;
+    max-width: 420px;
+  }
+  .ex-error {
+    color: var(--ui-danger);
+  }
+</style>

@@ -7,3 +7,7 @@ examples/*/package-lock.json
 declarations/
 test-app/dist/
 **/.generated/
+# A template: Prettier reads its placeholders as code.
+packages/cli/assets/design/player.html
+# Built by `switchyard design build`.
+docs-app/public/designs/

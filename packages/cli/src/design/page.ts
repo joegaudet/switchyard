@@ -1,0 +1,104 @@
+// Builds the page of a machine design: the template, the analysis and the page script, in one
+// file with no outside requests.
+import { readFileSync } from 'node:fs'
+import { join, resolve } from 'node:path'
+import { build } from 'esbuild'
+import { analyzeDesign, DesignError, type Analysis, type AnalyzeOptions } from './analyze.js'
+import { assets, contractModule, playerModule } from './paths.js'
+
+const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+
+/** The Switchyard mark, for the page header. */
+const LOGO =
+  '<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#4f46e5"/><path d="M14 44h14c8 0 8-24 18-24h6" fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round"/><path d="M28 44h22" fill="none" stroke="#fde68a" stroke-width="6" stroke-linecap="round"/><circle cx="14" cy="44" r="5" fill="#f59e0b"/></svg>'
+
+/** The page script, with the design, as one browser script. */
+async function playerBundle(dir: string, legacy: boolean): Promise<string> {
+  const result = await build({
+    entryPoints: [playerModule],
+    bundle: true,
+    write: false,
+    format: 'iife',
+    platform: 'browser',
+    target: 'es2022',
+    minify: true,
+    logLevel: 'silent',
+    alias: { '@design': join(dir, 'design.ts'), '@switchyard-ts/cli/design': contractModule },
+    // The design's imports resolve from the design; the page script's own, from this package.
+    nodePaths: [join(dir, 'node_modules')],
+    tsconfigRaw: {
+      compilerOptions: { experimentalDecorators: legacy, useDefineForClassFields: !legacy },
+    },
+  })
+  const code = result.outputFiles[0]!.text
+  if (/<\/script/i.test(code))
+    throw new DesignError('The page script contains </script>; it cannot be put in the page.')
+  return code
+}
+
+/** A link that is safe to put in the page: http, https, or a path on the same site. */
+function href(link: { label: string; href: string }): string {
+  if (!/^(https?:\/\/|\/|\.\/|\.\.\/|#)/.test(link.href))
+    throw new DesignError(`links: "${link.href}" must be an http(s) URL or a relative path.`)
+  return `<a href="${esc(link.href)}">${esc(link.label)}</a>`
+}
+
+/** The page for a design, from its analysis and the page script. */
+export function page(dir: string, result: Analysis, bundle: string): string {
+  const svg = result.svg.replace(/<style>.*?<\/style>/gs, '')
+  const { svg: _svg, problems: _problems, tours: _tours, ...data } = result
+  const states = (svg.match(/data-state="/g) ?? []).length
+  const rows = result.graph.transitions.map(t => {
+    const guard = t.guard ? ` <code>[${esc(t.guard)}]</code>` : ''
+    const reason = result.reasons[`${t.event}@${t.source}`] ?? ''
+    return `<tr><td><code>${esc(t.source || 'root')}</code></td><td><code>${esc(t.event)}</code>${guard}</td><td><code>${esc(t.target ?? '(stays)')}</code></td><td>${esc(reason)}</td></tr>`
+  })
+  const log = result.changelog
+  const values: Record<string, string> = {
+    TITLE: esc(result.title),
+    NAME: esc(result.name),
+    SUMMARY: esc(result.summary),
+    STATUS_KEY: result.status.toLowerCase().replace(/ /g, '-'),
+    STATUS: esc(result.status),
+    OWNER: esc(result.owner),
+    CREATED: esc(log[0]!.date),
+    UPDATED: esc(log[log.length - 1]!.date),
+    CHECKS: String(result.checks),
+    COUNTS: `${states} states, ${result.graph.transitions.length} transitions`,
+    LINKS: result.links.map(href).join(' ') || 'None',
+    LOGO,
+    UI: readFileSync(join(dir, 'ui.html'), 'utf8'),
+    SVG: svg,
+    TRANSITIONS: rows.join(''),
+    CHANGELOG: log
+      .map(
+        r =>
+          `<tr><td class="num">${esc(r.date)}</td><td>${esc(r.author)}</td><td>${esc(r.change)}</td></tr>`,
+      )
+      .join(''),
+    DATA: JSON.stringify(data).replace(/</g, '\\u003c'),
+    BUNDLE: bundle,
+  }
+  const template = readFileSync(join(assets, 'player.html'), 'utf8')
+  for (const key of Object.keys(values))
+    if (!template.includes(`{{${key}}}`)) throw new DesignError(`player.html has no {{${key}}}`)
+  // One pass, so text that a value brings is not read as a placeholder.
+  return template.replace(/\{\{([A-Z_]+)\}\}/g, (all, key: string) => values[key] ?? all)
+}
+
+/** The page for the claude.ai host, which adds its own doctype and html element. */
+export const artifactCopy = (html: string): string =>
+  html.replace(/^\s*<!doctype html>\s*<html[^>]*>\s*/i, '').replace(/<\/html>\s*$/i, '')
+
+/** Checks the design in `dir` and builds its page. A design with problems throws. */
+export async function buildDesign(
+  dir: string,
+  options: AnalyzeOptions = {},
+): Promise<{ html: string; analysis: Analysis }> {
+  dir = resolve(dir)
+  const analysis = await analyzeDesign(dir, options)
+  if (analysis.problems.length)
+    throw new DesignError(analysis.problems.map(p => `- ${p}`).join('\n'))
+  const bundle = await playerBundle(dir, options.legacy ?? false)
+  return { html: page(dir, analysis, bundle), analysis }
+}

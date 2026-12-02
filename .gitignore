@@ -12,3 +12,5 @@ docs/site/guide/
 docs/api/
 docs/api-md/
 _site/
+docs-app/public/designs/
+machine.html
