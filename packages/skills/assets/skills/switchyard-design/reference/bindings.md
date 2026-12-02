@@ -56,7 +56,8 @@ show in a strip above it.
 Each `tours[]` entry is a walkthrough on the page and a check in the build. A step has `say`,
 and optional `send`, `args`, `input` (changes before the event), `expect` (`{ region: "state" }`
 after the event) and `emits` (events it must emit). A tour can carry the requirement ids it
-proves (`reqs: ["FR-2"]`), when a spec has such ids. Write the tours first: they are the failing tests of the design.
+proves (`reqs: ["FR-2"]`), when a spec has such ids. Write the tours first: they are the failing tests of the design. The build runs a tour with no
+page, so a step that sends an event whose `args` is a function must give its own `args`.
 
 ## UI bindings (`ui.html`)
 
@@ -68,7 +69,7 @@ proves (`reqs: ["FR-2"]`), when a spec has such ids. Write the tours first: they
 | `data-when-not="save.saving save.failed"`               | any element          | Hidden while one of these states is on.                                                                                                       |
 | `data-text="Range"`                                     | any element          | Its text is the `watch` value of that name.                                                                                                   |
 | `data-input="mode"`                                     | `select` or checkbox | Shows and changes the input.                                                                                                                  |
-| `keys` in `design.ts`                                   | the UI               | A key pressed in the UI (`Escape`) sends the event.                                                                                           |
+| `keys` in `design.ts`                                   | the UI               | A key pressed in the UI (`Escape`) sends the event. A text field keeps its keys, but not Escape.                                              |
 
 The page connects the UI to the machine both ways: a hover on a control lights its transitions
 on the chart and its console button; a hover on a part shown by `data-when` lights that state; a

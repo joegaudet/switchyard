@@ -1,1 +1,1 @@
-{ "entryPoints": ["src/index.ts", "src/vite.ts"] }
+{ "entryPoints": ["src/index.ts", "src/vite.ts", "src/design.ts"] }

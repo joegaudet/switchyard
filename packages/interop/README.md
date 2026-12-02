@@ -15,7 +15,7 @@ import { toDrizzle, toPrisma, toRowCodec } from '@switchyard-ts/interop'
 
 toDrizzle(Editor, { dialect: 'pg' }) // a Drizzle schema: 'pg' (default), 'sqlite' or 'mysql'
 toPrisma(Editor, { model: 'Editor' }) // a schema.prisma fragment: enums and one model
-toRowCodec(Editor) // EditorRow, toRow(machine) and fromRow(Editor, row), with no imports
+toRowCodec(Editor) // EditorRow, toRow(machine) and fromRow(new Editor(), row), with no imports
 ```
 
 A machine with `@region` fields has one column for each region. Other machines have one
@@ -25,7 +25,7 @@ the initial leaf.
 The server uses the real machine for each transition:
 
 ```ts
-const order = fromRow(Order, row) // restore() runs no entry action
+const order = fromRow(new Order(), row) // restore() runs no entry action
 order.ship()
 await db.update(orders).set(toRow(order)).where(eq(orders.id, id))
 ```

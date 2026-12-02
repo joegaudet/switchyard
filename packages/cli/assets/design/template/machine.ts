@@ -28,7 +28,6 @@ export class ExampleMachine extends Machine<{ save: Save }> {
   constructor(inputs: ExampleInputs) {
     super()
     this.#inputs = inputs
-    this.start()
   }
 
   /** The user can edit the form. */

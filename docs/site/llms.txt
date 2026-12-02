@@ -16,6 +16,9 @@ decorated methods may not be named after Machine's own members (`stop`, `send`, 
 ## Docs
 
 - [Guide](https://joegaudet.com/switchyard/guide/): a live example and live chart on every page
+- [Design a machine](https://joegaudet.com/switchyard/guide/#/design): `switchyard design new|check|build`
+  makes one interactive page from `machine.ts`, `design.ts` and `ui.html`: rendered UI, live chart,
+  live SCXML, each target, walkthroughs that are checks
 - [API reference](https://joegaudet.com/switchyard/api/): every export of every package, from
   the latest release
 - [llms-full.txt](https://joegaudet.com/switchyard/api/llms-full.txt): this file followed by the
@@ -33,8 +36,8 @@ decorated methods may not be named after Machine's own members (`stop`, `send`, 
 - @switchyard-ts/graph: toGraph, toMermaid, toDot, toSvg, describeInterface, topology; /viewer (<switchyard-diagram>)
 - @switchyard-ts/test: shortestPaths, simplePaths, coverage, matchers (toBeIn), setupMachineAssertions, useManualClock
 - @switchyard-ts/harnessed: modelTests
-- @switchyard-ts/interop: toXState, fromXState, toClassSource, toScxml, fromScxml
+- @switchyard-ts/interop: toXState, fromXState, toClassSource, toScxml, fromScxml, toDrizzle, toPrisma, toRowCodec
 - @switchyard-ts/inspector: connectInspector (Stately Inspector)
-- @switchyard-ts/cli: `switchyard diagram|export|import`; /vite
+- @switchyard-ts/cli: `switchyard diagram|export|import`, `switchyard design new|check|build`; /vite; /design (defineDesign)
 - @switchyard-ts/eslint-plugin: no-unreachable-state, no-unknown-guard, exhaustive-state-switch
-- @switchyard-ts/skills: `npx switchyard-skills` installs the authoring skill
+- @switchyard-ts/skills: `npx switchyard-skills` installs the `switchyard` and `switchyard-design` skills and the state machine rule

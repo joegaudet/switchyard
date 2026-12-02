@@ -90,7 +90,7 @@ function typeErrors(source: string): string[] {
 
 interface Codec {
   toRow(machine: Machine<unknown>): Record<string, string>
-  fromRow<M extends Machine<unknown>>(Class: new () => M, row: Record<string, string>): M
+  fromRow<M extends Machine<unknown>>(machine: M, row: Record<string, string>): M
 }
 
 /** Runs generated codec source and returns its exports. */
@@ -222,8 +222,8 @@ describe('toRowCodec', () => {
       expect(
         typeErrors(
           `${source}
-declare const Real: new () => import('@switchyard-ts/core').Machine<unknown>
-export const row: ${machine.name}Row = toRow(fromRow(Real, ${row}))
+declare const real: import('@switchyard-ts/core').Machine<unknown>
+export const row: ${machine.name}Row = toRow(fromRow(real, ${row}))
 `,
         ),
       ).toEqual([])
@@ -237,7 +237,7 @@ export const row: ${machine.name}Row = toRow(fromRow(Real, ${row}))
     order.pay()
     expect(toRow(order)).toEqual({ state: 'paid.packing' })
 
-    const restored = fromRow(Order, toRow(order))
+    const restored = fromRow(new Order(), toRow(order))
     expect(restored).toBeInstanceOf(Order)
     expect(restored.snapshot().configuration).toEqual(order.snapshot().configuration)
     restored.ship()
@@ -250,7 +250,7 @@ export const row: ${machine.name}Row = toRow(fromRow(Real, ${row}))
     order.pay()
     order.close()
     expect(order.status).toBe('done')
-    expect(fromRow(Order, toRow(order)).status).toBe('done')
+    expect(fromRow(new Order(), toRow(order)).status).toBe('done')
   })
 
   it('saves and restores a machine with parallel regions', () => {
@@ -259,7 +259,7 @@ export const row: ${machine.name}Row = toRow(fromRow(Real, ${row}))
     editor.embolden()
     expect(toRow(editor)).toEqual({ bold: 'on', textAlign: 'left' })
 
-    const restored = fromRow(Editor, toRow(editor))
+    const restored = fromRow(new Editor(), toRow(editor))
     expect(restored.snapshot().configuration).toEqual(editor.snapshot().configuration)
     restored.center()
     expect(toRow(restored)).toEqual({ bold: 'on', textAlign: 'center' })
@@ -272,15 +272,15 @@ export const row: ${machine.name}Row = toRow(fromRow(Real, ${row}))
     const order = new Order()
     order.pay()
     expect(toRow(order)).toEqual({ state: 'paid_packing' })
-    expect(fromRow(Order, { state: 'on_hold' }).snapshot().configuration).toEqual(['on-hold'])
+    expect(fromRow(new Order(), { state: 'on_hold' }).snapshot().configuration).toEqual(['on-hold'])
   })
 
   it('refuses a row value that is not a state', () => {
     const { fromRow } = evaluate(toRowCodec(Order))
-    expect(() => fromRow(Order, { state: 'paid' })).toThrow(
+    expect(() => fromRow(new Order(), { state: 'paid' })).toThrow(
       'Column "state" has the unknown state "paid"',
     )
-    expect(() => fromRow(Order, { state: 'constructor' })).toThrow(/unknown state/)
+    expect(() => fromRow(new Order(), { state: 'constructor' })).toThrow(/unknown state/)
   })
 })
 
@@ -314,5 +314,48 @@ describe('the name option', () => {
     expect(toDrizzle(Editor, { table: 'rich_editors' })).toContain(
       "export const richEditors = pgTable('rich_editors', {",
     )
+  })
+})
+
+describe('a name that is not an identifier', () => {
+  it.each(['Order */ x', 'order row', '9Lives', ''])('%j throws', name => {
+    expect(() => toDrizzle(Order, { name })).toThrow('must be an identifier')
+    expect(() => toPrisma(Order, { name })).toThrow('must be an identifier')
+    expect(() => toRowCodec(Order, { name })).toThrow('must be an identifier')
+    expect(() => toPrisma(Order, { model: name || ' ' })).toThrow('must be an identifier')
+  })
+})
+
+describe('region names', () => {
+  const regions = (...keys: string[]): MachineConfig => ({
+    type: 'parallel',
+    states: Object.fromEntries(
+      keys.map(k => [k, { initial: 'off', states: { off: {}, on: { type: 'final' } } }]),
+    ),
+  })
+
+  it('refuses a region named id, which is the name of the primary key', () => {
+    for (const make of [toDrizzle, toPrisma, toRowCodec])
+      expect(() => make(regions('id', 'other'))).toThrow('"id" is the primary key')
+  })
+
+  it('gives a Prisma row the field names of the Prisma model', () => {
+    const config = regions('payment_status')
+    expect(toPrisma(config)).toContain('paymentStatus MachinePaymentStatus')
+    const prisma = toRowCodec(config, { values: 'prisma' })
+    expect(prisma).toContain("  paymentStatus: 'off' | 'on'")
+    expect(prisma).not.toContain('payment_status:')
+    const { toRow, fromRow } = evaluate(prisma)
+    // The codec uses only snapshot() and restore().
+    let snapshot = { configuration: [] as string[] }
+    const stored = {
+      restore: (to: typeof snapshot) => void (snapshot = to),
+      snapshot: () => snapshot,
+    } as unknown as Machine<unknown>
+    const machine = fromRow(stored, { paymentStatus: 'on' })
+    expect(machine.snapshot().configuration).toEqual(['payment_status.on'])
+    expect(toRow(machine)).toEqual({ paymentStatus: 'on' })
+    // A Drizzle row has the keys of the table definition, which are the region names.
+    expect(toRowCodec(config)).toContain("  payment_status: 'off' | 'on'")
   })
 })

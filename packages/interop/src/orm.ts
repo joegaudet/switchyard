@@ -55,7 +55,7 @@ interface Table {
 
 function tableOf(input: MachineClass | MachineConfig, record?: string): Table {
   const config = isFunction(input) ? input.toConfig() : input
-  const name = record ?? (isFunction(input) ? input.name : 'Machine')
+  const name = identifier(record ?? (isFunction(input) ? input.name : 'Machine'))
   const regions = config.type === 'parallel'
 
   const column = (key: string, root: StateConfig, prefix: string): Column => {
@@ -90,7 +90,17 @@ function tableOf(input: MachineClass | MachineConfig, record?: string): Table {
   const columns = regions
     ? Object.entries(config.states ?? {}).map(([k, c]) => column(k, c, k))
     : [column('state', config, '')]
+  if (regions && columns.some(c => c.key === 'id'))
+    throw new Error('A region cannot have the name "id": "id" is the primary key of the row')
   return { name, regions, columns }
+}
+
+// A name goes into the generated source as it is, so it must not be able to end a comment or
+// a declaration.
+function identifier(name: string): string {
+  if (!/^[A-Za-z_$][\w$]*$/.test(name))
+    throw new Error(`The name ${JSON.stringify(name)} must be an identifier, for example Order`)
+  return name
 }
 
 const snake = (s: string) =>
@@ -183,7 +193,7 @@ export function toDrizzle(input: MachineClass | MachineConfig, options: DrizzleO
  */
 export function toPrisma(input: MachineClass | MachineConfig, options: PrismaOptions = {}) {
   const { name, columns } = tableOf(input, options.name)
-  const model = options.model ?? name
+  const model = identifier(options.model ?? name)
   const lines: string[] = []
   const fields: string[] = []
   for (const c of columns) {
@@ -205,15 +215,19 @@ export function toPrisma(input: MachineClass | MachineConfig, options: PrismaOpt
 
 /**
  * The TypeScript source of a row codec for the server. The source has no imports. It exports
- * a `<Machine>Row` type with the state columns, `toRow(machine)`, and
- * `fromRow(MachineClass, row)`.
+ * a `<Machine>Row` type with the state columns, `toRow(machine)`, and `fromRow(machine, row)`.
  *
- * `fromRow` makes a new machine and calls its `restore()`, so the server sends events to the
- * real machine: read the row, call `fromRow`, send the event, then write `toRow(machine)`.
- * `restore()` runs no entry actions, and it starts the timers and invokes of the active states.
+ * `fromRow` calls `restore()` on the machine that you give it, so the server sends events to
+ * the real machine: read the row, call `fromRow(new Order(), row)`, send the event, then write
+ * `toRow(machine)`. `restore()` runs no entry actions, and it starts the timers and invokes of
+ * the active states. Give `fromRow` a machine that did not start: a machine that started ran
+ * the entry actions of its initial states.
  *
  * The row stores only the active states. It does not store the `static persist` fields or
  * child actors; set them on the machine that `fromRow` returns.
+ *
+ * With `values: 'prisma'`, the row has the field names and the enum identifiers of
+ * {@link toPrisma}, as Prisma Client returns them.
  *
  * Throws for a machine with a history state or a nested parallel state: one column cannot
  * store them. The generated `fromRow` throws for a row value that is not a state.
@@ -225,8 +239,10 @@ export function toRowCodec(input: MachineClass | MachineConfig, options: RowCode
     const ids = options.values === 'prisma' ? identifiers(c.values) : undefined
     return new Map(c.values.map(v => [ids?.get(v) ?? v, v]))
   })
+  // The key of each column in a row: the region name, or the Prisma field name.
+  const key = (c: Column) => property(options.values === 'prisma' ? camel(c.key) : c.key)
   const record = (entry: (c: Column, i: number) => string) =>
-    columns.map((c, i) => `  ${property(c.key)}: ${entry(c, i)},`).join('\n')
+    columns.map((c, i) => `  ${key(c)}: ${entry(c, i)},`).join('\n')
   const rowOf = (i: number, values: string[]) =>
     [...paths[i]!].filter(([, path]) => values.includes(path)).map(([row]) => quote(row))
 
@@ -234,7 +250,7 @@ export function toRowCodec(input: MachineClass | MachineConfig, options: RowCode
 
 /** The state columns of one ${name} row. */
 export type ${name}Row = {
-${columns.map((c, i) => `  ${property(c.key)}: ${rowOf(i, c.values).join(' | ')}`).join('\n')}
+${columns.map((c, i) => `  ${key(c)}: ${rowOf(i, c.values).join(' | ')}`).join('\n')}
 }
 
 /** The part of a Switchyard snapshot that a row stores. */
@@ -250,15 +266,18 @@ const FINAL: Record<string, string[]> = {
 ${record((c, i) => `[${rowOf(i, c.final).join(', ')}]`)}
 }
 
-// True when each column is a parallel region, and its name starts each state path.
-const REGIONS = ${regions}
+// Each column: the region whose name starts each state path. Empty for one \`state\` column.
+const REGIONS: Record<string, string> = {
+${regions ? record(c => quote(c.key)) : ''}
+}
 
 /** The row of a machine: the active leaf state of each column. */
 export function toRow(machine: { snapshot(): Snapshot }): ${name}Row {
   const { configuration } = machine.snapshot()
   const row: Record<string, string> = {}
   for (const [column, paths] of Object.entries(COLUMNS)) {
-    const prefix = REGIONS ? \`\${column}.\` : ''
+    const region = REGIONS[column]
+    const prefix = region === undefined ? '' : \`\${region}.\`
     const leaf = configuration.find(path => path.startsWith(prefix))?.slice(prefix.length)
     const value = Object.keys(paths).find(key => paths[key] === leaf)
     if (value === undefined)
@@ -268,9 +287,9 @@ export function toRow(machine: { snapshot(): Snapshot }): ${name}Row {
   return row as ${name}Row
 }
 
-/** A new machine in the states of a row. No entry action runs. */
+/** Puts a machine that did not start in the states of a row. No entry action runs. */
 export function fromRow<M extends { restore(snapshot: Snapshot): unknown }>(
-  Machine: new () => M,
+  machine: M,
   row: ${name}Row,
 ): M {
   const values: Record<string, string> = row
@@ -279,12 +298,12 @@ export function fromRow<M extends { restore(snapshot: Snapshot): unknown }>(
     const path = Object.hasOwn(paths, value) ? paths[value] : undefined
     if (path === undefined)
       throw new Error(\`Column "\${column}" has the unknown state "\${values[column]}"\`)
-    return REGIONS ? \`\${column}.\${path}\` : path
+    const region = REGIONS[column]
+    return region === undefined ? path : \`\${region}.\${path}\`
   })
   const done = Object.entries(FINAL).every(([column, final]) =>
     final.includes(values[column] ?? ''),
   )
-  const machine = new Machine()
   machine.restore({ status: done ? 'done' : 'active', configuration })
   return machine
 }

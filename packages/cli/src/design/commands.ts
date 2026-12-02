@@ -30,16 +30,24 @@ export function newDesign(dir: string, flags: DesignFlags): string {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) throw new DesignError('--date must be YYYY-MM-DD.')
   if (existsSync(dir) && readdirSync(dir).length)
     throw new DesignError(`${dir} is not empty. Use a new folder.`)
+  // The words go into source text (a string and a comment), so they cannot have a character
+  // that ends one: a quote, a backslash, a line break, `*/`.
+  for (const [flag, value] of [
+    ['--title', title],
+    ['--owner', owner],
+  ] as const)
+    if (!/^[\p{L}\p{N} .,:()&+_-]+$/u.test(value))
+      throw new DesignError(
+        `${flag} can have letters, digits, spaces and . , : ( ) & + _ - only. Change the words in design.ts later.`,
+      )
   mkdirSync(dir, { recursive: true })
-  // The words go into source text: a quote or a backslash in them must stay text.
-  const text = (s: string) => s.replace(/[\\'"`$<>]/g, '')
   for (const name of DESIGN_FILES)
     writeFileSync(
       join(dir, name),
       readFileSync(join(assets, 'template', name), 'utf8')
         .replaceAll('ExampleMachine', cls)
-        .replaceAll('{{TITLE}}', text(title))
-        .replaceAll('{{OWNER}}', text(owner))
+        .replaceAll('{{TITLE}}', title)
+        .replaceAll('{{OWNER}}', owner)
         .replaceAll('{{DATE}}', date),
     )
   return `${dir}: ${DESIGN_FILES.join(', ')}. Write the tours first, then the model.\n`

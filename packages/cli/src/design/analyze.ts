@@ -83,6 +83,8 @@ interface Docs {
   events: Record<string, string>
   states: Record<string, string>
   emits: Set<string>
+  /** The names of the `@always` methods: an eventless transition has no event name. */
+  always: Set<string>
 }
 
 /** The type errors of a design, as text. Empty when there are none. */
@@ -111,7 +113,7 @@ async function typeErrors(dir: string, legacy: boolean): Promise<string> {
 /** The JSDoc of the model: the notes of the states and the reasons of the events. */
 function readDocs(ts: typeof TS, file: string, all: GraphState[]): Docs {
   const src = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.ES2022, true)
-  const docs: Docs = { events: {}, states: {}, emits: new Set() }
+  const docs: Docs = { events: {}, states: {}, emits: new Set(), always: new Set() }
   /** State class → value → [doc, children class]. */
   const values = new Map<string, Map<string, [string | undefined, string | undefined]>>()
   const classDoc = new Map<string, string | undefined>()
@@ -171,6 +173,7 @@ function readDocs(ts: typeof TS, file: string, all: GraphState[]): Docs {
           // A region: `@region(Save) accessor save!: Save`.
           if (fn === 'region' && member.name && arg)
             regions.set(member.name.getText(src), arg.getText(src))
+          if (fn === 'always' && member.name) docs.always.add(member.name.getText(src))
           if (fn === 'transition' && arg && ts.isObjectLiteralExpression(arg))
             for (const p of arg.properties)
               if (
@@ -294,6 +297,10 @@ function scxml(
   return lines.join('\n')
 }
 
+/** True for a link that the page can show: http, https, or a path. A path has no scheme. */
+export const isSafeLink = (href: string): boolean =>
+  /^https?:\/\//i.test(href) || (/^[\w./#?-]/.test(href) && !/^[a-z][a-z0-9+.-]*:/i.test(href))
+
 /** The states and transitions of a graph, as comparable strings. A "root." prefix is dropped. */
 function shape(g: Graph): string[] {
   const p = (s: string | undefined) => (s ?? '').replace(/^root\.?/, '')
@@ -368,11 +375,13 @@ export async function analyzeDesign(
   const reasons: Record<string, string> = {}
   for (const t of graph.transitions) {
     const k = `${t.event}@${t.source}`
-    const r = d.reasons?.[k] ?? docs.events[t.event]
+    // An eventless transition has the JSDoc of its `@always` method, which is its action.
+    const method = t.event === 'always' ? t.actions.find(a => docs.always.has(a)) : t.event
+    const r = d.reasons?.[k] ?? (method ? docs.events[method] : undefined)
     if (r) reasons[k] = r
     else
       problems.push(
-        `transition ${t.source} --${t.event}--> ${t.target ?? '(no target)'} has no reason: give ${t.event} JSDoc or reasons["${k}"]`,
+        `transition ${t.source} --${t.event}--> ${t.target ?? '(no target)'} has no reason: give ${method ?? 'its @always method'} JSDoc or reasons["${k}"]`,
       )
   }
   for (const k of Object.keys(d.reasons ?? {}))
@@ -407,7 +416,10 @@ export async function analyzeDesign(
   // ---------------------------------------------------------------- actions
   const named = new Set<string>(docs.emits)
   for (const s of all) for (const a of [...s.entry, ...s.exit]) named.add(a)
-  for (const t of graph.transitions) for (const a of t.actions) if (a !== t.event) named.add(a)
+  // The method of a transition is not a named action: its JSDoc is the reason.
+  for (const t of graph.transitions)
+    for (const a of t.actions)
+      if (a !== t.event && !(t.event === 'always' && docs.always.has(a))) named.add(a)
   for (const a of named) if (!d.actions[a]) problems.push(`action ${a} has no line in actions`)
   for (const a of Object.keys(d.actions))
     if (!named.has(a)) problems.push(`actions.${a} is not an emit or an action of the machine`)
@@ -416,7 +428,16 @@ export async function analyzeDesign(
   const ui = readFileSync(join(dir, 'ui.html'), 'utf8')
   const inputs = d.inputs ?? {}
   const attrs = (name: string) =>
-    [...ui.matchAll(new RegExp(`\\s${name}="([^"]*)"`, 'g'))].map(m => m[1]!)
+    [...ui.matchAll(new RegExp(`\\s${name}=(?:"([^"]*)"|'([^']*)')`, 'g'))].map(m => m[1] ?? m[2]!)
+  for (const json of attrs('data-args')) {
+    let value: unknown
+    try {
+      value = JSON.parse(json.replaceAll('&quot;', '"'))
+    } catch {
+      value = undefined
+    }
+    if (!Array.isArray(value)) problems.push(`ui.html: data-args='${json}' must be a JSON array`)
+  }
   for (const ev of attrs('data-send'))
     if (!specs[ev]) problems.push(`ui.html: data-send="${ev}" names no event in design.ts`)
   for (const on of attrs('data-on'))
@@ -435,6 +456,9 @@ export async function analyzeDesign(
     if (!inputs[inp]) problems.push(`ui.html: data-input="${inp}" names no input`)
   for (const w of attrs('data-text'))
     if (!d.watch?.[w]) problems.push(`ui.html: data-text="${w}" names no watch value`)
+  for (const name of Object.keys(inputs))
+    if (!/^[A-Za-z_$][\w$]*$/.test(name))
+      problems.push(`inputs: ${JSON.stringify(name)} must be an identifier`)
   for (const [name, spec] of Object.entries(inputs))
     if (spec.sends && !specs[spec.sends])
       problems.push(`inputs.${name}.sends names no event in design.ts`)
@@ -446,6 +470,11 @@ export async function analyzeDesign(
     problems.push('ui.html has a script: put page code in setup and draw in design.ts')
 
   // ---------------------------------------------------------------- the document header
+  for (const link of d.links ?? [])
+    if (!isSafeLink(link.href))
+      problems.push(
+        `links: ${JSON.stringify(link.href)} must be an http(s) URL or a relative path (docs/spec.md, ../spec.md, /spec, #part)`,
+      )
   if (!d.owner?.trim()) problems.push('owner is empty: say who owns the design')
   if (!d.changelog?.length) problems.push('changelog is empty: add a row for the first draft')
   for (const row of d.changelog ?? [])
@@ -537,6 +566,11 @@ export async function analyzeDesign(
       const at = `step ${i + 1}`
       emitted = []
       Object.assign(input, step.input ?? {})
+      // The check has no page: `args` that read the page give other values there, or throw.
+      if (step.send && !step.args && isFunction(specs[step.send]?.args))
+        failures.push(
+          `${at} sends ${step.send}, whose args read the page: give the step its own args`,
+        )
       try {
         if (step.send) call(step.send, step.args)
       } catch (e) {

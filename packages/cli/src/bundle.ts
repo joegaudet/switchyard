@@ -5,7 +5,7 @@ import { dirname, join, resolve } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { build } from 'esbuild'
 
-/** Options for {@link importModule}. */
+/** Options to compile and import a TypeScript module. */
 export interface ImportOptions {
   /** Compile decorators with legacy semantics, as Ember apps do. */
   legacy?: boolean

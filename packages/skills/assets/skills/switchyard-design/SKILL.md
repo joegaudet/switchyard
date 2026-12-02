@@ -60,8 +60,11 @@ specific to what step 1 found. Do not ask again what a spec already answers.
 ### 3. Start the design
 
 ```bash
-npx switchyard design new <folder> --title "<Name>" --class <Name>Machine --owner "<Owner>"
+npx switchyard design new <folder> --title '<Name>' --class <Name>Machine --owner '<Owner>'
 ```
+
+Use single quotes, so the shell does not read the words. The title and the owner can have
+letters, digits, spaces and `. , : ( ) & + _ -` only; change the words in `design.ts` after.
 
 Put the folder where the team keeps design documents, for example `docs/machines/<slug>/`.
 
@@ -82,6 +85,12 @@ Follow these patterns:
 
 - One region for each part that changes independently.
 - One event method for each outcome (`saved` and `failed`, not `done(ok)`).
+- An `@always` method needs JSDoc too: it is the reason of that transition.
+- One region for each event. A stacked `@transition` that changes two regions runs the body one
+  time for each region, so each emit in it runs two times. When a second region must follow,
+  give it an `@always` transition with a guard that reads the first region.
+- Keep state that only the screen has (an open confirm dialog) out of a machine that a server
+  stores: each region becomes a column in the Drizzle and Prisma targets.
 - An emit for each piece of work that the app does (`this.emit(this.saveForm)`). The app calls
   the API and sends the result as an event. Do not use `@invoke` or `@after` in a design: they
   have no SCXML form here, and `check` rejects them.
@@ -113,6 +122,10 @@ open the XML tab and each target tab, and look at the two themes.
 
 ### 8. Publish
 
+The page contains `machine.ts` word for word, and all the code that `machine.ts` and `design.ts`
+import. Before you publish, make sure that these files import no app code with a secret, and
+that the notes name no private path.
+
 Publish the `--artifact` copy as a claude.ai artifact when the user wants a link to share. Put
 the URL in `design.ts` `links`, build again, and publish again to the same artifact. For each
 later change: add a changelog row, build again and publish again.
@@ -124,14 +137,15 @@ must have it offline.
 
 Each target tab is generated from the model by `@switchyard-ts/interop`:
 
-| Tab         | Function         | What it is                                                                                                          |
-| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------- |
-| XML (SCXML) | the design build | W3C SCXML. The state ids are the chart's paths. `fromScxml` reads it back to the same machine; `check` proves this. |
-| xstate      | `toXState`       | xstate v5 JSON, for Stately Studio.                                                                                 |
-| Mermaid     | `toMermaid`      | A state diagram for a README or a pull request.                                                                     |
-| Drizzle     | `toDrizzle`      | A table with one state column for each region.                                                                      |
-| Prisma      | `toPrisma`       | A model with one state column for each region.                                                                      |
-| Server      | `toRowCodec`     | `toRow` and `fromRow`: the server restores the real machine from a row, sends the event, and writes the row back.   |
+| Tab         | Function         | What it is                                                                                                                                             |
+| ----------- | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| XML (SCXML) | the design build | W3C SCXML. The state ids are the chart's paths. `fromScxml` reads it back to the same machine; `check` proves this.                                    |
+| xstate      | `toXState`       | xstate v5 JSON, for Stately Studio.                                                                                                                    |
+| Mermaid     | `toMermaid`      | A state diagram for a README or a pull request.                                                                                                        |
+| Drizzle     | `toDrizzle`      | A table with one state column for each region.                                                                                                         |
+| Prisma      | `toPrisma`       | A model with one state column for each region.                                                                                                         |
+| Server      | `toRowCodec`     | `toRow` and `fromRow`: the server restores the real machine from a row (`fromRow(new OrderMachine(), row)`), sends the event, and writes the row back. |
 
 A machine with a history state or a nested parallel state has no row form. Its Drizzle, Prisma
-and Server tabs say so.
+and Server tabs say so. Do not call `this.start()` in the constructor of a machine that a server
+restores: a machine starts at its first event, and `fromRow` needs a machine that did not start.

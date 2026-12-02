@@ -110,12 +110,12 @@ function boot(): void {
     if (!pending || step.type !== '@xstate.microstep') return
     for (const t of step.transitions ?? []) {
       const target = t.targets[0]
-      const match = data.graph.transitions.find(
-        g =>
-          g.source === t.source &&
-          (g.target ?? g.source) === (target ?? t.source) &&
-          g.event === step.event?.type,
-      )
+      const same = (g: GraphTransition) =>
+        g.source === t.source && (g.target ?? g.source) === (target ?? t.source)
+      // An eventless transition runs in the step of the event before it.
+      const match =
+        data.graph.transitions.find(g => same(g) && g.event === step.event?.type) ??
+        data.graph.transitions.find(g => same(g) && g.event === 'always')
       pending.edges.push(
         match ?? { source: t.source, target, event: step.event?.type ?? '?', actions: [] },
       )
@@ -196,7 +196,9 @@ function send(ev: string, args?: unknown[], origin = 'console'): void {
     if (before[k] !== after[k]) pending.changes.push([k, before[k], after[k]])
   // The actions that ran: exits, the transitions' own actions, then entries.
   for (const p of was) if (!now.has(p)) pending.actions.push(...(byId.get(p)?.exit ?? []))
-  for (const t of pending.edges) pending.actions.push(...t.actions.filter(x => x !== t.event))
+  // The method of a transition is not a named action; only an action with a line is.
+  for (const t of pending.edges)
+    pending.actions.push(...t.actions.filter(x => x !== t.event && x in data.actions))
   for (const p of now) if (!was.has(p)) pending.actions.push(...(byId.get(p)?.entry ?? []))
   last = pending.edges
   log.unshift(pending)
@@ -234,15 +236,15 @@ function drawUi(on: Set<string>): void {
 function setupInputs(): void {
   const strip = q('#inputs')
   for (const [name, spec] of Object.entries(d.inputs ?? {})) {
-    let el = q<HTMLInputElement | HTMLSelectElement>(`[data-input="${name}"]`, root)
+    let el = q<HTMLInputElement | HTMLSelectElement>(`[data-input="${CSS.escape(name)}"]`, root)
     if (!el) {
       const label = document.createElement('label')
       label.innerHTML = spec.options
-        ? `${esc(spec.label)} <select data-input="${name}"></select>`
-        : `<input type="checkbox" data-input="${name}"> ${esc(spec.label)}`
+        ? `${esc(spec.label)} <select data-input="${esc(name)}"></select>`
+        : `<input type="checkbox" data-input="${esc(name)}"> ${esc(spec.label)}`
       strip.append(label)
       strip.hidden = false
-      el = q(`[data-input="${name}"]`, label)
+      el = q(`[data-input="${CSS.escape(name)}"]`, label)
     }
     if (el instanceof HTMLSelectElement && spec.options)
       el.innerHTML = Object.entries(spec.options)
@@ -277,8 +279,11 @@ function wireUi(): void {
     }
   root.addEventListener('keydown', e => {
     const ev = d.keys?.[e.key]
-    if (!ev || (e.target as Element).closest('input, select, textarea')) return
+    // A text field keeps its keys. Escape is the exception: it closes the layer that the field is in.
+    const field = (e.target as Element).closest('input, select, textarea')
+    if (!ev || (field && e.key !== 'Escape')) return
     e.preventDefault()
+    if (field) root.focus()
     send(ev, undefined, 'key')
   })
   // A hover on a control lights its transitions; a hover on a part shown by state lights the state.
@@ -476,7 +481,9 @@ function showTab(name: string): void {
   q('#legend').hidden = !!target
   q('#target-about').textContent = target?.about ?? ''
   if (target) plain(q('#target'), target.source)
-  if (name === 'xml') q('.ln.is-last, .ln.is-on', q('#xml'))?.scrollIntoView({ block: 'nearest' })
+  // Scroll the view, not the page: the page can be in a frame of a document.
+  const line = name === 'xml' ? q('.ln.is-last, .ln.is-on', q('#xml')) : null
+  if (line) q('#view-xml').scrollTop = Math.max(0, line.offsetTop - q('#view-xml').clientHeight / 2)
 }
 
 // ------------------------------------------------------------------ the readout, console, actions and log

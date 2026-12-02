@@ -2,8 +2,11 @@
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { analyzeDesign, buildDesign, run } from '../src/index.js'
+
+// Each test compiles a design, and some type-check it: more than the default 5 seconds on a busy machine.
+vi.setConfig({ testTimeout: 60_000, hookTimeout: 60_000 })
 
 const fixtures = dirname(fileURLToPath(new URL('./fixtures/fetch.ts', import.meta.url)))
 
@@ -90,6 +93,31 @@ describe('design new', () => {
     )
     expect(r.code).toBe(1)
     expect(r.out).toContain('not empty')
+  })
+})
+
+describe('design new, with words that are not safe in source text', () => {
+  it.each([
+    ['--title', 'X */ ;globalThis.x = 1 /** ok'],
+    ['--title', 'A\u2028B'],
+    ['--title', 'A\nB'],
+    ['--owner', "it's `me`"],
+  ])('refuses %s %j', async (flag, value) => {
+    const words = { '--title': 'X', '--owner': 'X', [flag]: value }
+    const r = await cli(
+      'design',
+      'new',
+      join(tmp, 'y'),
+      '--title',
+      words['--title']!,
+      '--class',
+      'UploadMachine',
+      '--owner',
+      words['--owner']!,
+    )
+    expect(r.code).toBe(1)
+    expect(r.out).toContain('can have letters, digits, spaces and')
+    expect(existsSync(join(tmp, 'y'))).toBe(false)
   })
 })
 
@@ -182,6 +210,62 @@ describe('design check', () => {
     expect(await problems()).toContain('data-input="canDelete" names no input')
   })
 
+  it('finds an input with a name that is not an identifier', async () => {
+    edit(
+      'design.ts',
+      '    canEdit: {',
+      "    'can\"edit': { label: 'x', value: true },\n    canEdit: {",
+    )
+    expect(await problems()).toContain('inputs: "can\\"edit" must be an identifier')
+  })
+
+  it('uses the JSDoc of an @always method as the reason, and asks for no action line', async () => {
+    edit('machine.ts', 'import { Machine,', 'import { always, Machine,')
+    edit(
+      'machine.ts',
+      '  // Emitted events.',
+      '  /** A user who cannot edit sees no error. */\n  @always({ from: Save.Failed, to: Save.Idle, guard: (m: ExampleMachine) => !m.canEdit })\n  reset() {}\n\n  // Emitted events.',
+    )
+    const result = await analyzeDesign(dir, { typecheck: false })
+    expect(result.problems).toEqual([])
+    expect(result.reasons['always@save.failed']).toBe('A user who cannot edit sees no error.')
+    expect(result.scxml).toContain('<!-- A user who cannot edit sees no error. -->')
+  })
+
+  it('finds a link that is not http, https or a relative path', async () => {
+    edit(
+      'design.ts',
+      'links: [],',
+      "links: [\n    { label: 'Spec', href: 'docs/spec.md' },\n    { label: 'Bad', href: 'javascript:alert(1)' },\n  ],",
+    )
+    const found = await problems()
+    expect(found).toContain(
+      'links: "javascript:alert(1)" must be an http(s) URL or a relative path',
+    )
+    expect(found.split('\n')).toHaveLength(1)
+  })
+
+  it('reads a binding in single quotes', async () => {
+    edit('ui.html', 'data-when="save.failed"', "data-when='save.broken'")
+    expect(await problems()).toContain('"save.broken" is not a state path')
+  })
+
+  it('finds data-args that is not a JSON array', async () => {
+    edit('ui.html', 'data-send="submit"', 'data-send="submit" data-args=\'[1,\'')
+    expect(await problems()).toContain("ui.html: data-args='[1,' must be a JSON array")
+  })
+
+  it('finds a tour step that needs the page for its arguments', async () => {
+    edit(
+      'design.ts',
+      "submit: { say: 'Save on the form' }",
+      "submit: { say: 'Save on the form', args: ctx => [ctx.root.id] }",
+    )
+    expect(await problems()).toContain(
+      'step 2 sends submit, whose args read the page: give the step its own args',
+    )
+  })
+
   it('finds a tour step that fails', async () => {
     edit(
       'design.ts',
@@ -270,6 +354,19 @@ describe('design build', () => {
     expect(readFileSync(artifact, 'utf8').toLowerCase().startsWith('<!doctype')).toBe(false)
   })
 
+  it('keeps a note that has script markup as text in the page script', async () => {
+    edit(
+      'design.ts',
+      '  watch: {',
+      '  notes: { root: { body: "Old pages used <!--<script> and </script> here." } },\n  watch: {',
+    )
+    const { html } = await buildDesign(dir, { typecheck: false })
+    const script = html.slice(html.indexOf('<script>', html.indexOf('id="sd-data"')))
+    expect(script).not.toContain('<!--')
+    expect(script.match(/<\/script/gi)).toHaveLength(1)
+    expect(script).toContain('Old pages used')
+  })
+
   it('refuses to build a design with problems', async () => {
     edit('ui.html', 'data-when="save.failed"', 'data-when="save.broken"')
     await expect(buildDesign(dir)).rejects.toThrow('"save.broken" is not a state path')
@@ -279,4 +376,20 @@ describe('design build', () => {
     const { html } = await buildDesign(dir)
     expect(html).not.toMatch(/casefleet|casey|\bprd\b/i)
   })
+})
+
+describe('the examples in the guide', () => {
+  const designs = fileURLToPath(new URL('../../../docs-app/designs', import.meta.url))
+
+  it.each(['order', 'text-editor'])(
+    '%s passes check, and has a row form',
+    async name => {
+      const result = await analyzeDesign(join(designs, name))
+      expect(result.problems).toEqual([])
+      expect(result.checks).toBeGreaterThanOrEqual(25)
+      for (const id of ['drizzle', 'prisma', 'server'])
+        expect(result.targets.find(t => t.id === id)!.source).not.toContain('has no')
+    },
+    60_000,
+  )
 })

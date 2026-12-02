@@ -3,7 +3,13 @@
 import { readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { build } from 'esbuild'
-import { analyzeDesign, DesignError, type Analysis, type AnalyzeOptions } from './analyze.js'
+import {
+  analyzeDesign,
+  DesignError,
+  isSafeLink,
+  type Analysis,
+  type AnalyzeOptions,
+} from './analyze.js'
 import { assets, contractModule, playerModule } from './paths.js'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -30,15 +36,18 @@ async function playerBundle(dir: string, legacy: boolean): Promise<string> {
       compilerOptions: { experimentalDecorators: legacy, useDefineForClassFields: !legacy },
     },
   })
-  const code = result.outputFiles[0]!.text
+  // esbuild writes `</script` as `<\/script`, and no `<!--` in code. A `<!--` in a string of the
+  // design stays, and with a `<script` after it the HTML parser does not see the end of the
+  // element. `<\x21--` is the same text to JavaScript, in a string and in a regular expression.
+  const code = result.outputFiles[0]!.text.replaceAll('<!--', '<\\x21--')
   if (/<\/script/i.test(code))
     throw new DesignError('The page script contains </script>; it cannot be put in the page.')
   return code
 }
 
-/** A link that is safe to put in the page: http, https, or a path on the same site. */
+/** A link for the page. `check` reports a link that is not safe; this is the last guard. */
 function href(link: { label: string; href: string }): string {
-  if (!/^(https?:\/\/|\/|\.\/|\.\.\/|#)/.test(link.href))
+  if (!isSafeLink(link.href))
     throw new DesignError(`links: "${link.href}" must be an http(s) URL or a relative path.`)
   return `<a href="${esc(link.href)}">${esc(link.label)}</a>`
 }

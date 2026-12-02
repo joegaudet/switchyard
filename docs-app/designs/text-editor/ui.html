@@ -1,0 +1,231 @@
+<!-- Text editor machine: the rendered UI. The data-* attributes connect it to the machine. -->
+<div class="ed">
+  <div class="ed-bar">
+    <strong class="ed-name">Harbor notes</strong>
+    <span class="ed-mode" data-when="mode.preview">Read-only</span>
+    <span class="ed-grow"></span>
+    <label class="ed-check"><input type="checkbox" data-input="canEdit" /> Can edit</label>
+    <button type="button" class="sd-btn small" data-send="openFind">Find</button>
+    <button type="button" class="sd-btn small" data-send="showPreview" data-when="mode.editing">
+      Preview
+    </button>
+    <button type="button" class="sd-btn small" data-send="showEditor" data-when="mode.preview">
+      Edit
+    </button>
+    <button type="button" class="sd-btn small primary" data-send="saveNow">Save</button>
+  </div>
+
+  <div class="ed-find" data-when="find.open">
+    <div class="ed-row">
+      <input type="text" data-ed="query" value="harbor" aria-label="Find" />
+      <button type="button" class="sd-btn small" data-send="findNext">Next</button>
+      <button
+        type="button"
+        class="sd-btn small"
+        data-send="showReplace"
+        data-when="find.open.searching"
+      >
+        Replace…
+      </button>
+      <button
+        type="button"
+        class="sd-btn small"
+        data-send="hideReplace"
+        data-when="find.open.replacing"
+      >
+        Hide replace
+      </button>
+      <span class="ed-grow"></span>
+      <button type="button" class="ed-x" data-send="closeFind" aria-label="Close the find bar">
+        ×
+      </button>
+    </div>
+    <div class="ed-row" data-when="find.open.replacing">
+      <input type="text" data-ed="replacement" value="port" aria-label="Replace with" />
+      <button type="button" class="sd-btn small" data-send="replaceAll">Replace all</button>
+    </div>
+  </div>
+
+  <div class="ed-canvas" data-ed="canvas">
+    <article class="ed-page" data-ed="page" data-on="input:typeText" spellcheck="false">
+      <h2>Harbor notes</h2>
+      <p>
+        The ferry leaves the <span data-ed="sample">quiet harbor</span> at six each morning. The
+        crew counts the crates two times, then the bell rings and the ropes come off the pier.
+      </p>
+      <p>
+        By noon the fog is gone. Gulls follow the boat as far as the red buoy, and the lamp on the
+        north wall stays on until the last crate is on the dock.
+      </p>
+    </article>
+
+    <div class="sd-pop ed-tools" data-ed="tools" data-when="popover.toolbar">
+      <button type="button" class="sd-item ed-bold" data-send="toggleBold">B</button>
+      <button type="button" class="sd-item" data-send="openLink">Link</button>
+      <button type="button" class="sd-item" data-send="copySelection">Copy</button>
+    </div>
+
+    <div class="sd-pop ed-link" data-ed="link" data-when="popover.link">
+      <label for="ed-url">Link the words “<span data-text="Selected text"></span>” to</label>
+      <input
+        type="url"
+        id="ed-url"
+        data-ed="url"
+        data-on="input:setUrl"
+        placeholder="https://example.org"
+      />
+      <div class="ed-row">
+        <span class="ed-hint" data-when="popover.link.empty">Type an address first.</span>
+        <span class="ed-grow"></span>
+        <button type="button" class="sd-btn small" data-send="cancelLink">Cancel</button>
+        <button type="button" class="sd-btn small primary" data-send="applyLink">Apply</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="ed-status">
+    <span class="ed-dot" data-when="save.clean"></span>
+    <span class="ed-dot ed-warn" data-when="save.dirty save.saving"></span>
+    <span class="ed-dot ed-bad" data-when="save.failed"></span>
+    <span data-text="Save status"></span>
+    <button type="button" class="sd-btn small" data-send="retrySave" data-when="save.failed">
+      Try again
+    </button>
+    <span class="ed-grow"></span>
+    <span class="ed-api" data-when="save.saving">
+      The API answers:
+      <button type="button" class="sd-btn small" data-send="saved">saved</button>
+      <button type="button" class="sd-btn small" data-send="saveFailed">failed</button>
+    </span>
+    <span class="ed-hint" data-when-not="save.saving"><kbd>Esc</kbd> closes the top layer</span>
+  </div>
+</div>
+<style>
+  .ed {
+    display: grid;
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius);
+    overflow: hidden;
+  }
+  .ed-bar,
+  .ed-find,
+  .ed-status {
+    padding: 8px 12px;
+    background: var(--ui-surface);
+  }
+  .ed-bar,
+  .ed-row,
+  .ed-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .ed-bar,
+  .ed-find {
+    border-bottom: 1px solid var(--ui-line);
+  }
+  .ed-find {
+    display: grid;
+    gap: 6px;
+    background: var(--ui-sunk);
+  }
+  .ed-status {
+    border-top: 1px solid var(--ui-line);
+    min-height: 44px;
+    font-size: 13px;
+    color: var(--ui-muted);
+  }
+  .ed-grow {
+    flex: 1;
+  }
+  .ed-mode {
+    font-size: 12px;
+    padding: 1px 8px;
+    border: 1px solid var(--ui-line);
+    border-radius: 99px;
+    color: var(--ui-muted);
+  }
+  .ed-check,
+  .ed-hint,
+  .ed-api {
+    font-size: 13px;
+    color: var(--ui-muted);
+  }
+  .ed input[type='text'],
+  .ed input[type='url'] {
+    font: inherit;
+    width: 220px;
+    padding: 5px 8px;
+    color: var(--ui-ink);
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+  }
+  .ed-x {
+    border: 0;
+    background: none;
+    color: var(--ui-muted);
+    font-size: 18px;
+    line-height: 1;
+    cursor: pointer;
+  }
+  .ed-canvas {
+    position: relative;
+    padding: 24px;
+    background: var(--ui-sunk);
+  }
+  .ed-page {
+    max-width: 560px;
+    margin: 0 auto;
+    padding: 28px 36px;
+    background: var(--ui-surface);
+    border: 1px solid var(--ui-line);
+    border-radius: var(--ui-radius-sm);
+    outline: none;
+    font-size: 15px;
+    line-height: 1.7;
+  }
+  .ed-page:focus {
+    border-color: var(--ui-accent);
+  }
+  .ed-page h2 {
+    margin: 0 0 8px;
+    font-size: 20px;
+  }
+  .ed-page p {
+    margin: 0 0 12px;
+  }
+  .ed-page ::selection,
+  ::highlight(ed-selection) {
+    background-color: var(--ui-accent-soft);
+    color: var(--ui-ink);
+  }
+  .sd-ui .ed-tools {
+    display: flex;
+    min-width: 0;
+    padding: 4px;
+  }
+  .ed-bold {
+    font-weight: 700;
+  }
+  .sd-ui .ed-link {
+    gap: 8px;
+    padding: 12px;
+    width: 300px;
+  }
+  .ed-link input[type='url'] {
+    width: auto;
+  }
+  .ed-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--ui-ok);
+  }
+  .ed-warn {
+    background: var(--ui-muted);
+  }
+  .ed-bad {
+    background: var(--ui-danger);
+  }
+</style>

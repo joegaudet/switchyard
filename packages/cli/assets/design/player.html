@@ -268,10 +268,10 @@
       background: var(--sd-flash);
       border-color: transparent;
     }
-    .sheet section {
+    .sheet > section {
       padding: 36px 0 0;
     }
-    .sheet section > p {
+    .sheet > section > p {
       margin: 0 0 14px;
       max-width: 78ch;
     }
@@ -327,6 +327,25 @@
       font-size: 13.5px;
       color: var(--sd-muted);
     }
+    @media (min-width: 720px) {
+      .sd-embed .cols.machine {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
+        margin: 0;
+      }
+      .sd-embed .events-scroll {
+        max-height: 440px;
+      }
+    }
+    @media (max-width: 1000px) {
+      /* A narrow frame: the event names only. */
+      .sd-embed .ev span,
+      .sd-embed .panel-head .sd-hint {
+        display: none;
+      }
+    }
+    .sd-embed .view {
+      height: 480px;
+    }
     /* A frame in a document shows the Machine section alone (`#embed=machine`). */
     .sd-embed .bar,
     .sd-embed .toc,
@@ -341,7 +360,7 @@
       display: block;
       padding: 0 12px 12px;
     }
-    .sd-embed .sheet section {
+    .sd-embed .sheet > section {
       padding-top: 12px;
     }
     .sd-ui input[type='text'],
@@ -384,39 +403,6 @@
     }
 
     /* The interactive sections need more width than prose. */
-    .sd-hint {
-      font-size: 13.5px;
-      color: var(--sd-muted);
-    }
-    /* A frame in a document shows the Machine section alone (`#embed=machine`). */
-    .sd-embed .bar,
-    .sd-embed .toc,
-    .sd-embed .sheet > header,
-    .sd-embed .sheet > section:not(#machine),
-    .sd-embed .foot,
-    .sd-embed #machine > h2,
-    .sd-embed #machine > p {
-      display: none;
-    }
-    .sd-embed .shell {
-      display: block;
-      padding: 0 12px 12px;
-    }
-    .sd-embed .sheet section {
-      padding-top: 12px;
-    }
-    .sd-ui input[type='text'],
-    .sd-ui input[type='search'],
-    .sd-ui input[type='number'],
-    .sd-ui select,
-    .sd-ui textarea {
-      font: inherit;
-      color: var(--ui-ink);
-      background: var(--ui-surface);
-      border: 1px solid var(--ui-line);
-      border-radius: var(--ui-radius-sm);
-      padding: 5px 8px;
-    }
 
     /* ---- controls */
     .btn {
@@ -746,7 +732,7 @@
     /* ---- the readout and the actions */
     .now {
       display: grid;
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
       gap: 0 16px;
       margin: 0;
       font-size: 13px;
@@ -766,7 +752,7 @@
       margin: 0;
       color: var(--sd-ink);
       font-weight: 500;
-      overflow-wrap: anywhere;
+      overflow-wrap: break-word;
     }
     .now-row.is-region dd {
       font-family: var(--sd-mono);
@@ -955,6 +941,7 @@
       text-align: center;
     }
     .view {
+      position: relative;
       overflow: auto;
       height: 720px;
       border: 1px solid var(--sd-line);

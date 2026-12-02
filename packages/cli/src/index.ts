@@ -21,6 +21,8 @@ import {
   type XStateNode,
 } from '@switchyard-ts/interop'
 import { importModule, type ImportOptions } from './bundle.js'
+
+export type { ImportOptions } from './bundle.js'
 import { DesignError } from './design/analyze.js'
 import { design } from './design/commands.js'
 
@@ -154,7 +156,8 @@ Commands:
   diagram <module.ts>   Draw a machine: --format mermaid (default) | dot | svg | interface
   export <module.ts>    Convert a machine: --format xstate (default) | scxml
   import <file>         Generate a decorated class from xstate JSON or SCXML (--name Class)
-  design new <dir>      Start a machine design: --title "Name" --class NameMachine --owner "Who"
+  design new <dir>      Start a machine design: --title 'Name' --class NameMachine --owner 'Who'
+                        (--date YYYY-MM-DD for the first changelog row; the default is today)
   design check <dir>    Type-check a design, check its words and run its tours
   design build <dir>    Write <dir>/machine.html, one page that runs the machine
                         (--out <file>, --artifact <file> for the claude.ai copy)
