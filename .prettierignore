@@ -11,3 +11,5 @@ test-app/dist/
 packages/cli/assets/design/player.html
 # Built by `switchyard design build`.
 docs-app/public/designs/
+test-app/dist-jig/
+docs/site/stories/

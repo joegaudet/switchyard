@@ -5,6 +5,8 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      'test-app/dist-jig/**',
+      'docs/site/stories/**',
       '**/declarations/**',
       '**/.generated/**',
       // Ember build tooling, kept as ember-cli generates it.
