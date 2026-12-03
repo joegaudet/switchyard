@@ -107,13 +107,12 @@
       <div class="container hero">
         <div class="hero-copy">
           <p class="eyebrow">Statecharts for Ember</p>
-          <h1>Your machines, written as <span class="gradient-text">classes</span>.</h1>
+          <h1>Statecharts for Ember, <span class="gradient-text">written as classes</span>.</h1>
           <p class="hero-sub">
             States are <a href="https://joegaudet.com/real-enums/">real-enums</a> values, events are
-            decorated methods, context is <code>@tracked</code> fields. Everything xstate does, on
-            the same semantics: hierarchy, parallel regions, history, guards, timers, invoked and
-            spawned actors. Templates track it, tests wait for it, and the diagram is drawn from the
-            code.
+            decorated methods, and context is <code>@tracked</code> fields. It has the semantics of
+            xstate: hierarchy, parallel regions, history, guards, timers and actors. The diagram
+            comes from the code.
           </p>
           <div class="hero-actions">
             <a href="guide/" role="button">Get started</a>
@@ -488,7 +487,7 @@ class Fetch extends Machine&lt;FetchState&gt; {
 
       <section id="ember">
         <p class="eyebrow">Ember</p>
-        <h2>Tracked, owned, and waited for</h2>
+        <h2>Templates, services and tests know the machine</h2>
         <pre><code class="language-handlebars">import { machine, send, can } from '@switchyard-ts/ember'
 
 export default class UserCard extends Component {
@@ -513,7 +512,7 @@ export default class UserCard extends Component {
 
       <section id="diagrams">
         <p class="eyebrow">Diagrams</p>
-        <h2>The chart is the code</h2>
+        <h2>Diagrams drawn from the class</h2>
         <p>
           Mermaid for READMEs and pull requests, DOT, SVG laid out by ELK, a class-interface view
           with payload types, the live actor tree, and a live in-app view that lights up the active
@@ -548,7 +547,7 @@ export default class UserCard extends Component {
 
       <section id="testing">
         <p class="eyebrow">Testing</p>
-        <h2>The machine already knows what to test</h2>
+        <h2>Tests that walk each path of the machine</h2>
         <p>
           A manual clock for timers, <code>toBeIn</code> and <code>assert.machineIn</code>, a
           coverage report of states and transitions no test reached, and model-based tests that walk
@@ -560,7 +559,7 @@ export default class UserCard extends Component {
 
       <section id="packages">
         <p class="eyebrow">Packages</p>
-        <h2>Take what you need</h2>
+        <h2>Packages</h2>
         <table>
           <thead>
             <tr>
