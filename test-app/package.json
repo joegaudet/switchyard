@@ -12,7 +12,8 @@
     "build": "vite build",
     "start": "vite",
     "typecheck": "ember-tsc --noEmit",
-    "test": "vite build --mode development && testem ci --port 0"
+    "test": "vite build --mode development && testem ci --port 0",
+    "build:jig": "JIG_BUILD=1 vite build"
   },
   "devDependencies": {
     "@babel/core": "^7.29.13",
@@ -34,6 +35,9 @@
     "@glimmer/tracking": "^1.1.2",
     "@glint/ember-tsc": "^1.14.4",
     "@glint/template": "^1.11.1",
+    "@jig-ts/ember": "^0.2.0",
+    "@jig-ts/test": "^0.2.0",
+    "@jig-ts/vite": "^0.2.0",
     "@real-enums/core": "^2.2.1",
     "@rollup/plugin-babel": "^7.1.0",
     "@switchyard-ts/core": "workspace:*",

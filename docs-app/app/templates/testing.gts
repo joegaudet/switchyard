@@ -1,14 +1,35 @@
 <template>
   <h1>Testing</h1>
-  <h2>Assertions and time</h2>
-  <pre><code class="language-typescript">import &lbrace; matchers, useManualClock &rbrace; from '@switchyard-ts/test'
+  <h2>Harnesses</h2>
+  <p>
+    Tests drive the UI through a <a href="https://joegaudet.com/harnessed/">harnessed</a> harness
+    and check it with <code>@harnessed-ts/should</code>. Import
+    <code>@harnessed-ts/should/register</code> once, in the test setup file.
+  </p>
+  <pre><code class="language-typescript">import '@harnessed-ts/should/register' // once, in the test setup file
 
-expect.extend(matchers)
+@Harness(&lbrace; host: testId('fetcher') &rbrace;)
+class FetcherHarness extends ComponentHarness &lbrace;
+  @ByRole('button', &lbrace; name: 'Fetch' &rbrace;) private accessor fetchButton!: Query
+  @ByTestId('status') private accessor statusLine!: Query
+
+  fetch = () =&gt; this.fetchButton.click()
+  status = () =&gt; this.statusLine.text()
+&rbrace;</code></pre>
+  <h2>Time</h2>
+  <p><code>useManualClock(Fetch)</code> gives the machine a clock that moves only when you advance it, and <code>@after</code> fires only then.</p>
+  <pre><code class="language-typescript">import &lbrace; useManualClock &rbrace; from '@switchyard-ts/test'
+
 const clock = useManualClock(Fetch)
-const fetch = new Fetch()
-fetch.fetch()
+const fetcher = renderFetcher() // a FetcherHarness
+await fetcher.fetch()
+await fetcher.status.should.equal('failed')
 clock.advance(3000)
-expect(fetch).toBeIn(Attempt.Retrying)</code></pre>
+await fetcher.status.should.equal('retrying')</code></pre>
+  <p>
+    A machine with no UI has its own checks: <code>toBeIn</code> for Vitest and Jest, and
+    <code>assert.machineIn</code> for QUnit.
+  </p>
   <h2>Coverage</h2>
   <p><code>coverage(Fetch)</code> watches machines while your tests run and reports the states no test reached and the transitions no test took.</p>
   <pre><code class="language-typescript">const cov = coverage(Fetch)
@@ -26,8 +47,8 @@ console.log(String(cov.report())) // states 4/5, transitions 5/7, and which</cod
   <pre><code class="language-typescript">for (const t of modelTests(&lbrace;
   machine: () =&gt; new Fetch(),
   events: &lbrace; fetch: h =&gt; h.fetch(), retry: h =&gt; h.retry() &rbrace;,
-  states: &lbrace; idle: async h =&gt; expect(await h.status()).toBe('Idle'), … &rbrace;,
+  states: &lbrace; idle: h =&gt; h.status.should.equal('idle'), … &rbrace;,
 &rbrace;))
-  test(t.name, async () =&gt; t.run(await renderAndGetHarness()))</code></pre>
+  test(t.name, () =&gt; t.run(renderFetcher()))</code></pre>
   <p><code>shortestPaths</code> and <code>simplePaths</code> give you the paths themselves, for any runner.</p>
 </template>

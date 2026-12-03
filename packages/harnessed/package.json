@@ -47,8 +47,9 @@
     "@switchyard-ts/test": "workspace:^"
   },
   "devDependencies": {
-    "@harnessed-ts/core": "^0.8.3",
-    "@harnessed-ts/dom": "^0.8.3",
+    "@harnessed-ts/core": "^0.10.0",
+    "@harnessed-ts/dom": "^0.10.0",
+    "@harnessed-ts/should": "^0.10.0",
     "@real-enums/core": "^2.2.0",
     "@switchyard-ts/core": "workspace:^",
     "@switchyard-ts/test": "workspace:^",

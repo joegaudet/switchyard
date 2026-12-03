@@ -10,7 +10,8 @@ import AuthDemo from 'docs-app/components/demos/auth-demo'
   <p>
     <code>&lt;SwitchyardAnnouncer&gt;</code> renders a visually hidden polite live region whose
     text follows the machine: the message for the deepest active state that has one. States
-    without a message say nothing.
+    without a message say nothing. Try it in the
+    <a href="https://joegaudet.com/switchyard/stories/#/story/Switchyard/Announcer">Announcer story</a>.
   </p>
   <pre><code class="language-handlebars">&lt;SwitchyardAnnouncer @machine=\{{this.auth.session}} @messages=\{{hash
   loggingIn="Signing in…"

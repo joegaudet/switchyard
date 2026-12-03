@@ -19,6 +19,8 @@ topology(uploader)                 // the live tree of spawned and invoked machi
     <code>@switchyard-ts/ember/debug</code> draws the machine and follows it: the active states light
     up, and each transition flashes as it is taken. Outside Ember, it is the
     <code>&lt;switchyard-diagram&gt;</code> element from <code>@switchyard-ts/graph/viewer</code>.
+    Try it in the
+    <a href="https://joegaudet.com/switchyard/stories/#/story/Switchyard/Debug">Debug story</a>.
   </p>
   <h2>From the command line, or at build time</h2>
   <pre><code class="language-bash">npx switchyard diagram app/machines/fetch.ts --legacy                 # Mermaid
