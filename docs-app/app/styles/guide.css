@@ -1,5 +1,6 @@
 /* The guide's shell, as in the Formwright guide: a sticky header, grouped contents that
-   collapse on phones, and the family footer. Colours come from Pico, so both schemes work. */
+   collapse on phones. The footer is the shared Workbench footer
+   (workbench-footer.css). Colours come from Pico, so both schemes work. */
 html {
   scroll-padding-top: 5rem;
 }
@@ -138,22 +139,6 @@ html {
 .guide-main {
   min-width: 0;
   padding: 1.5rem 0 5rem;
-}
-
-.guide-footer {
-  padding: 1.5rem clamp(16px, 3vw, 2rem);
-  border-top: 1px solid var(--pico-muted-border-color);
-  color: var(--pico-muted-color);
-  font-size: 0.875rem;
-}
-
-.guide-footer a {
-  color: inherit;
-}
-
-.guide-footer [aria-current='page'] {
-  font-weight: 600;
-  text-decoration: none;
 }
 
 @media (max-width: 860px) {
