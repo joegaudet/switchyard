@@ -13,3 +13,9 @@ packages/cli/assets/design/player.html
 docs-app/public/designs/
 test-app/dist-jig/
 docs/site/stories/
+# The shared Ember Workbench footer: a copy of the kit and the files it writes
+# (`node scripts/workbench-footer/footer.mjs`). A format change makes the copy old.
+scripts/workbench-footer/
+docs/site/workbench-footer.css
+docs-app/app/components/workbench-footer.gts
+docs-app/app/styles/workbench-footer.css

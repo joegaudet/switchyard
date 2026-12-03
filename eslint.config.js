@@ -21,6 +21,9 @@ export default tseslint.config(
       'docs/**',
       // The site assembled for a local preview (CONTRIBUTING.md, The website).
       '_site/**',
+      // The shared Ember Workbench footer, written by scripts/workbench-footer/footer.mjs.
+      'scripts/workbench-footer/**',
+      'docs-app/app/components/workbench-footer.gts',
     ],
   },
   js.configs.recommended,

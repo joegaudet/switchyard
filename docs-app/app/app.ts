@@ -4,6 +4,7 @@ import Resolver from 'ember-resolver'
 import loadInitializers from 'ember-load-initializers'
 import config from 'docs-app/config/environment'
 import '@switchyard-ts/ember'
+import './styles/workbench-footer.css'
 import './styles/guide.css'
 
 export default class App extends Application {

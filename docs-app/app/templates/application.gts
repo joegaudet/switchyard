@@ -1,5 +1,6 @@
 import { LinkTo } from '@ember/routing'
 import { pages } from 'docs-app/router'
+import WorkbenchFooter from 'docs-app/components/workbench-footer'
 
 /** On phones the contents start collapsed, so the page isn't pushed below the fold. */
 const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)').matches
@@ -41,17 +42,5 @@ const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)'
     <main class="guide-main page">{{outlet}}</main>
   </div>
 
-  <footer class="guide-footer">
-    More open source from
-    <a href="https://joegaudet.com/">Joe Gaudet</a>:
-    <a href="https://joegaudet.com/harnessed/">harnessed</a>
-    ·
-    <a href="https://joegaudet.com/real-enums/">real-enums</a>
-    ·
-    <a href="https://joegaudet.com/ember-formwright/">Formwright</a>
-    ·
-    <a href="https://joegaudet.com/ember-joinery/">Joinery</a>
-    ·
-    <a href="https://joegaudet.com/switchyard/" aria-current="page">switchyard</a>
-  </footer>
+  <WorkbenchFooter />
 </template>
