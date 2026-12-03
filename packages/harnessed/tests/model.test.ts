@@ -61,7 +61,7 @@ class FetcherHarness extends ComponentHarness {
   status = () => this.statusLine.text()
 }
 
-const shows = (text: string) => async (h: FetcherHarness) => expect(await h.status()).toBe(text)
+const shows = (text: string) => (h: FetcherHarness) => h.status.should.equal(text)
 
 const model = {
   machine: () => new Fetch(),
@@ -109,7 +109,7 @@ describe('modelTests', () => {
   it('fails when the UI does not do what the model does', async () => {
     const retry = tests.find(t => t.name === 'fetch → reject → retry → retrying')!
     await expect(retry.run(harness({ broken: true }))).rejects.toThrow(
-      /after fetch → reject → retry, expected retrying: .*expected 'failed' to be 'retrying'/,
+      /after fetch → reject → retry, expected retrying: .*to equal "retrying", but it was "failed"/,
     )
   })
 

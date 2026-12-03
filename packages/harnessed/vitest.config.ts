@@ -5,6 +5,7 @@ import { defineConfig } from 'vitest/config'
 // that use decorators are lowered with esbuild first. `*.legacy.*` files compile with legacy
 // (experimentalDecorators) semantics instead, the way Ember apps compile them.
 export default defineConfig({
+  test: { setupFiles: ['./tests/setup.ts'] },
   plugins: [
     {
       name: 'lower-decorators',
