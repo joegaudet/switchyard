@@ -24,3 +24,14 @@ https://joegaudet.com/switchyard/docs/index.html. Do not write a new plan or ADR
 - `.skillsaw/config.json` has the livery of the repo. `switchyard design build` also uses it.
 - The plan came from `SWITCHYARD_PLAN.md` and keeps its text. A section that the Markdown file
   did not have says "Not recorded in the original plan", so `prd check` reports those sections.
+
+## Prose
+
+Write the site and the guide at about 80% strictness to ASD-STE100 Simplified Technical English:
+
+- Use the active voice. Use the imperative for instructions.
+- Use simple, common words: "use", not "utilize"; "show", not "display".
+- Keep each sentence under 20 words. Put one action in each sentence.
+- Remove fluff, filler adjectives, jokes and ambiguity. Write "do not", not "don't".
+
+Code, commands, identifiers, quoted text and the UI copy of examples stay as they are.

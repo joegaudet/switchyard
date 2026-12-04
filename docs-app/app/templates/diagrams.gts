@@ -3,8 +3,8 @@ import WizardDemo from 'docs-app/components/demos/wizard-demo'
 <template>
   <h1>Diagrams</h1>
   <p>
-    Every chart in this guide is drawn from the class itself: no second source of truth to keep in
-    step. <code>@switchyard-ts/graph</code> reads a machine and draws it.
+    Each chart in this guide comes from the class itself. You do not have a second source to keep up
+    to date. <code>@switchyard-ts/graph</code> reads a machine and draws it.
   </p>
   <pre><code class="language-typescript">import &lbrace; toGraph, toMermaid, toDot, toSvg, describeInterface, interfaceToMermaid, topology &rbrace; from '@switchyard-ts/graph'
 
@@ -16,8 +16,8 @@ topology(uploader)                 // the live tree of spawned and invoked machi
   <h2>Live, in your app</h2>
   <p>
     <code>&lt;SwitchyardDebug @machine=\{{this.wizard}} /&gt;</code> from
-    <code>@switchyard-ts/ember/debug</code> draws the machine and follows it: the active states light
-    up, and each transition flashes as it is taken. Outside Ember, it is the
+    <code>@switchyard-ts/ember/debug</code> draws the machine and follows it. The active states
+    light up, and each transition flashes when the machine takes it. Outside Ember, it is the
     <code>&lt;switchyard-diagram&gt;</code> element from <code>@switchyard-ts/graph/viewer</code>.
     Try it in the
     <a href="https://joegaudet.com/switchyard/stories/#/story/Switchyard/Debug">Debug story</a>.

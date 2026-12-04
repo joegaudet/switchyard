@@ -5,7 +5,7 @@ import WizardDemo from 'docs-app/components/demos/wizard-demo'
 
 <template>
   <h1>Demos</h1>
-  <p>Four machines you might write this week, each running here with its chart and its source.</p>
+  <p>Four machines that apps often need. Each one runs here with its chart and its source.</p>
   <FetchDemo />
   <WizardDemo />
   <UploadsDemo />

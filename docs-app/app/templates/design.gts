@@ -1,10 +1,10 @@
 <template>
   <h1>Design a machine</h1>
   <p>
-    Before you build a screen, design its machine as one page that people can use. The page runs
-    the real Switchyard machine with a rendered UI, a live chart and a live XML view. It also shows
-    the machine as each target: xstate JSON, Mermaid, a Drizzle table, a Prisma model and server
-    code. Each walkthrough on the page is also a check in the build.
+    Before you build a screen, design its machine as one page that people can use. The page runs the
+    real Switchyard machine with a rendered UI, a live chart and a live XML view. It also shows the
+    machine as each target. The targets are xstate JSON, Mermaid, a Drizzle table, a Prisma model
+    and server code. Each walkthrough on the page is also a check in the build.
   </p>
   <p>
     The <code>switchyard-design</code> skill makes such a page with a coding agent, and can publish
@@ -14,12 +14,12 @@
 npx switchyard-skills   # writes the skills and the state machine rule into .claude/</code></pre>
   <p>
     Then ask the agent: <em>"Design the state machine for the checkout page."</em> The agent reads
-    the code, asks 12 questions, writes the walkthroughs first, then the model, then the UI.
+    the code and asks 12 questions. It writes the walkthroughs first, then the model, then the UI.
   </p>
 
   <h2>Example: an order with payment</h2>
   <p>
-    This page is built from
+    The build makes this page from
     <a href="https://github.com/joegaudet/switchyard/tree/main/docs-app/designs/order">three files</a>.
     Play a walkthrough, or click the buttons in the rendered UI. The chart, the state readout and
     the log follow each event.
@@ -30,9 +30,9 @@ npx switchyard-skills   # writes the skills and the state machine rule into .cla
   <h2>The XML view</h2>
   <p>
     The <strong>XML (SCXML)</strong> tab is the same machine as W3C SCXML, and it is live. Send an
-    event below: the states that are on now have a mark, and so do the transitions of the last
-    event. The reason for each transition is a comment above it. The state ids are the paths on
-    the chart, so a person or an agent can read the XML and the chart together.
+    event below. The active states and the transitions of the last event then have a mark. The
+    reason for each transition is a comment above it. The state ids are the paths on the chart. So a
+    person or an agent can read the XML and the chart together.
   </p>
   <iframe class="design-frame is-part" src="./designs/order.html#tab=xml&amp;embed=machine" title="The order machine as live SCXML" loading="lazy"></iframe>
   <p>
@@ -42,8 +42,9 @@ npx switchyard-skills   # writes the skills and the state machine rule into .cla
 
   <h2>One machine, each target</h2>
   <p>
-    The other tabs are the same machine in the format of each target. The code is generated from
-    the class by <code>@switchyard-ts/interop</code>; no person writes it a second time.
+    The other tabs are the same machine in the format of each target.
+    <code>@switchyard-ts/interop</code> generates the code from the class. No person writes it a
+    second time.
   </p>
   <table>
     <thead><tr><th>Tab</th><th>Function</th><th>Use</th></tr></thead>
@@ -59,8 +60,8 @@ npx switchyard-skills   # writes the skills and the state machine rule into .cla
   </table>
   <iframe class="design-frame is-part" src="./designs/order.html#tab=drizzle&amp;embed=machine" title="The order machine as a Drizzle table" loading="lazy"></iframe>
   <p>
-    On the server, the same class makes each change. Load the row, restore the machine, send the
-    event, and write the row back:
+    On the server, the same class makes each change. Load the row. Restore the machine. Send the
+    event. Write the row back:
   </p>
   <pre><code class="language-typescript">import &lbrace; eq &rbrace; from 'drizzle-orm'
 import &lbrace; orders &rbrace; from './schema'          // from toDrizzle(OrderMachine)
@@ -78,8 +79,8 @@ await db.transaction(async tx =&gt; &lbrace;
 
   <h2>Example: a text editor</h2>
   <p>
-    A larger machine: the selection, the format toolbar, the find bar, the save and the mode
-    change independently, so each is a region.
+    A larger machine. The selection, the format toolbar, the find bar, the save and the mode change
+    independently. So each one is a region.
     <a href="./designs/text-editor.html" target="_blank" rel="noopener">Open the full page</a>.
   </p>
   <iframe class="design-frame" src="./designs/text-editor.html" title="Text editor machine design" loading="lazy"></iframe>
@@ -88,26 +89,27 @@ await db.transaction(async tx =&gt; &lbrace;
   <table>
     <thead><tr><th>File</th><th>What it is</th></tr></thead>
     <tbody>
-      <tr><td><code>machine.ts</code></td><td>The model. The JSDoc of a state is its note; the JSDoc of an event is the reason of its transitions.</td></tr>
+      <tr><td><code>machine.ts</code></td><td>The model. The JSDoc of a state is its note. The JSDoc of an event is the reason of its transitions.</td></tr>
       <tr><td><code>design.ts</code></td><td><code>defineDesign(&lbrace;...&rbrace;)</code>: the events for the console, the actions, the inputs and the walkthroughs.</td></tr>
-      <tr><td><code>ui.html</code></td><td>The rendered UI. <code>data-send</code> sends an event; <code>data-when</code> shows a part in a state.</td></tr>
+      <tr><td><code>ui.html</code></td><td>The rendered UI. <code>data-send</code> sends an event. <code>data-when</code> shows a part in a state.</td></tr>
     </tbody>
   </table>
   <pre><code class="language-bash">npx switchyard design new docs/machines/checkout --title "Checkout machine" --class CheckoutMachine --owner "Web team"
 npx switchyard design check docs/machines/checkout   # the type check, the words, the walkthroughs
 npx switchyard design build docs/machines/checkout   # writes machine.html</code></pre>
   <p>
-    <code>check</code> fails for a state with no note, a transition with no reason, an action with
-    no line, a UI binding that names an unknown state or event, and a walkthrough step that does
-    not give the result that it states. In an Ember app, add <code>--legacy</code>.
+    <code>check</code> fails for a state with no note, a transition with no reason, or an action
+    with no line. It also fails for a UI binding that names an unknown state or event. It fails too
+    for a walkthrough step that does not give the result that it states. In an Ember app, add
+    <code>--legacy</code>.
   </p>
 
   <h2>The rule</h2>
   <p>
     <code>npx switchyard-skills</code> also writes
-    <code>.claude/rules/switchyard-state-machines.md</code>. It tells an agent how to see an
-    implicit state machine: a status field with three or more values where some changes are not
-    permitted, flags that depend on each other, or a change that has a guard or an effect. Such
-    code becomes a <code>Machine</code> class. Independent values do not.
+    <code>.claude/rules/switchyard-state-machines.md</code>. It tells an agent how to identify an
+    implicit state machine. One sign is a status field with three or more values where some changes
+    are not permitted. Other signs are flags that depend on each other, and a change that has a
+    guard or an effect. Such code becomes a <code>Machine</code> class. Independent values do not.
   </p>
 </template>
