@@ -1,5 +1,11 @@
 # @switchyard-ts/graph
 
+## 0.7.0
+
+### Patch Changes
+
+- @switchyard-ts/core@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes

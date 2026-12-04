@@ -10,6 +10,7 @@ import {
   type Analysis,
   type AnalyzeOptions,
 } from './analyze.js'
+import { brandMarkup, findLivery, liveryHead } from './livery.js'
 import { assets, contractModule, playerModule } from './paths.js'
 
 const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
@@ -52,8 +53,12 @@ function href(link: { label: string; href: string }): string {
   return `<a href="${esc(link.href)}">${esc(link.label)}</a>`
 }
 
-/** The page for a design, from its analysis and the page script. */
+/**
+ * The page for a design, from its analysis and the page script. When the repo has a skillsaw
+ * livery, the page uses its name, logo, colours and fonts.
+ */
 export function page(dir: string, result: Analysis, bundle: string): string {
+  const livery = findLivery(dir)
   const svg = result.svg.replace(/<style>.*?<\/style>/gs, '')
   const { svg: _svg, problems: _problems, tours: _tours, ...data } = result
   const states = (svg.match(/data-state="/g) ?? []).length
@@ -75,7 +80,8 @@ export function page(dir: string, result: Analysis, bundle: string): string {
     CHECKS: String(result.checks),
     COUNTS: `${states} states, ${result.graph.transitions.length} transitions`,
     LINKS: result.links.map(href).join(' ') || 'None',
-    LOGO,
+    BRAND: brandMarkup(livery, LOGO),
+    LIVERY: liveryHead(livery),
     UI: readFileSync(join(dir, 'ui.html'), 'utf8'),
     SVG: svg,
     TRANSITIONS: rows.join(''),

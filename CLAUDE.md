@@ -3,9 +3,27 @@
 Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md). Gates are in its "The gate" section;
 run them, don't assume them.
 
-The plan and every design decision is in [SWITCHYARD_PLAN.md](SWITCHYARD_PLAN.md). Work
-proceeds one phase per PR, TDD throughout. Don't reopen a decision recorded there without
-asking; if a prototype shows one is wrong, say so and record the change in the plan.
+The plan and every design decision is in the PRD page
+`docs/prd/2026-11-21-switchyard-plan/index.html` (see "Plans and decisions"). Work proceeds one
+phase per PR, TDD throughout. Don't reopen a decision recorded there without asking; if a
+prototype shows one is wrong, say so and record the change in the plan.
+
+## Plans and decisions
+
+The plan is a skillsaw PRD page: `docs/prd/2026-11-21-switchyard-plan/index.html`. The HTML is
+the source. `docs/index.html` is the knowledge base of the skillsaw pages, on the site at
+https://joegaudet.com/switchyard/docs/index.html. Do not write a new plan or ADR in Markdown.
+
+- A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new
+  decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/<dir>`.
+- After you edit a page: `npx @skillsaw/cli prd build <file>` (or `adr build`), then
+  `npx @skillsaw/cli tree build`. Do not edit `docs/prd/index.html`, `docs/index.html` or
+  `docs/*/_assets/`: the CLI writes them.
+- `docs/tree.json` places the pages in the knowledge base. Its `up` link goes to the Ember
+  Workbench knowledge base.
+- `.skillsaw/config.json` has the livery of the repo. `switchyard design build` also uses it.
+- The plan came from `SWITCHYARD_PLAN.md` and keeps its text. A section that the Markdown file
+  did not have says "Not recorded in the original plan", so `prd check` reports those sections.
 
 ## Prose
 

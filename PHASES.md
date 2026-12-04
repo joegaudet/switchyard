@@ -1,7 +1,7 @@
 # Phase specs
 
 The /kickoff output for every phase, written up front so each phase can start without a
-question round. Decisions live in [SWITCHYARD_PLAN.md](SWITCHYARD_PLAN.md); this file holds
+question round. Decisions live in [docs/prd/2026-11-21-switchyard-plan/index.html](https://joegaudet.com/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html); this file holds
 what each PR must prove. `scripts/kickoff.sh` reads the sections below by their
 `## Phase N` heading and the branch slug in the `Branch:` line.
 

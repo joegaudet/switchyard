@@ -22,5 +22,8 @@ A design is `machine.ts`, `design.ts` (`defineDesign` from `@switchyard-ts/cli/d
 a live chart, a live XML (SCXML) view, the machine as xstate JSON, Mermaid, Drizzle, Prisma and
 server code, and walkthroughs that `check` runs. The type check needs `typescript`.
 
+When the repo has a skillsaw livery (`livery` in `.skillsaw/config.json`), the page uses its
+project name, logo, accent colours and fonts. With no livery, the page has the Switchyard look.
+
 Guide: **https://joegaudet.com/switchyard/guide/#/diagrams** and
 **https://joegaudet.com/switchyard/guide/#/design** · MIT

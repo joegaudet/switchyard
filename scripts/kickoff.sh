@@ -17,7 +17,7 @@ last() { grep -c '^## Phase ' PHASES.md; }
 prompt() {
   cat <<EOF
 /implement Phase $1 of switchyard. The spec below is the agreed /kickoff output: do not ask
-clarifying questions unless something is genuinely blocked. Decisions are in SWITCHYARD_PLAN.md.
+clarifying questions unless something is genuinely blocked. Decisions are in docs/prd/2026-11-21-switchyard-plan/index.html.
 TDD, commit as you go, then /pr as a draft PR with base \`$2\`.
 
 $(spec "$1")
