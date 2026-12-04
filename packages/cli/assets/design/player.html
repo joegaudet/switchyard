@@ -127,6 +127,8 @@
     [hidden] {
       display: none !important;
     }
+    /* The top bar has the look of the top bar of a skillsaw page (.sk-top): the mark and the
+       name at the left, the theme button at the right, on the surface colour. */
     .bar {
       position: sticky;
       top: 0;
@@ -134,35 +136,50 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-      padding: 10px clamp(16px, 3vw, 32px);
-      background: color-mix(in srgb, var(--sd-bg) 86%, transparent);
-      backdrop-filter: blur(12px);
+      gap: 16px;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) max(16px, env(safe-area-inset-right, 0px)) 10px
+        max(16px, env(safe-area-inset-left, 0px));
+      background: var(--sd-surface);
       border-bottom: 1px solid var(--sd-line);
     }
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 12px;
       color: var(--sd-ink);
       text-decoration: none;
-      font-weight: 800;
-      letter-spacing: -0.01em;
+      min-width: 0;
     }
-    .brand svg,
-    .brand img {
-      width: 26px;
-      height: 26px;
+    .brand-mark {
+      display: inline-flex;
+    }
+    .brand-mark svg,
+    .brand-mark img {
+      height: 24px;
+      width: auto;
       display: block;
-      object-fit: contain;
     }
-    .brand-tag {
-      padding: 1px 8px;
-      border-radius: 999px;
-      background: var(--sd-accent-soft);
-      color: var(--sd-accent-ink);
-      font-size: 12px;
+    .brand-name {
       font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .theme-toggle {
+      font: 500 13px/1 var(--sd-sans);
+      color: var(--sd-ink);
+      background: var(--sd-surface);
+      border: 1px solid var(--sd-line);
+      border-radius: 999px;
+      padding: 7px 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .theme-toggle:hover {
+      border-color: var(--sd-accent);
+      color: var(--sd-accent-ink);
     }
     .bar-tools {
       display: flex;
@@ -1243,7 +1260,7 @@
   <div class="bar">
     {{BRAND}}
     <div class="bar-tools">
-      <button type="button" class="btn small" id="theme" aria-label="Change the color theme">
+      <button type="button" class="theme-toggle" id="theme" aria-label="Change the color theme">
         Theme
       </button>
     </div>

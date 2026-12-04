@@ -392,8 +392,11 @@ describe('design build with a skillsaw livery', () => {
     mkdirSync(join(tmp, '.git'))
     const { html } = await buildDesign(dir, { typecheck: false })
     expect(brand(html)).toContain('href="https://joegaudet.com/switchyard/"')
-    expect(brand(html)).toContain('<span>switchyard</span>')
+    expect(brand(html)).toContain('<span class="brand-name">switchyard</span>')
+    expect(brand(html)).not.toContain('brand-tag')
     expect(html).not.toContain('id="sd-livery"')
+    // The theme button has the label of a skillsaw page; the script sets it to the theme.
+    expect(html).toMatch(/<button type="button" class="theme-toggle" id="theme"[^>]*>/)
   })
 
   it('uses the name, the logo, the colours and the fonts of the livery', async () => {
@@ -415,7 +418,9 @@ describe('design build with a skillsaw livery', () => {
     expect(bar).toContain('Acme &#60;Ops&#62;')
     expect(bar).toContain('<rect width="8" height="8"/>')
     expect(bar).not.toMatch(/switchyard|onload|<script|<\?xml/)
-    expect(bar).toContain('<span class="brand-tag">design</span>')
+    // As on a skillsaw page: the logo and the name only. The overline of the sheet gives the kind.
+    expect(bar).not.toContain('brand-tag')
+    expect(bar).toContain('<span class="brand-mark">')
     const css = /<style id="sd-livery">([\s\S]*?)<\/style>/.exec(html)![1]!
     expect(css).toContain('--sd-accent: #e11d48')
     expect(css).toContain('--sd-accent: #fb7185')

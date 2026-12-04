@@ -117,19 +117,18 @@ function logo(l: Livery): { markup: string; uri: string } | undefined {
   return { markup: `<img alt="" src="${uri}">`, uri }
 }
 
-const TAG = '<span class="brand-tag">design</span>'
-
 /**
- * The brand of the top bar. With a livery that has a name or a logo: that name and logo, with no
- * link. Else the Switchyard mark, with a link to the Switchyard guide.
+ * The brand of the top bar, with the markup of a skillsaw page: the mark, then the name. With a
+ * livery that has a name or a logo: that name and logo, with no link. Else the Switchyard mark,
+ * with a link to the Switchyard guide. The overline of the sheet gives the kind of the page.
  */
 export function brandMarkup(l: Livery | undefined, switchyardLogo: string): string {
   const mark = l && logo(l)
-  if (l && (l.name || mark)) {
-    const name = l.name ? `<span>${esc(l.name)}</span>` : ''
-    return `<span class="brand">${mark?.markup ?? ''}${name}${TAG}</span>`
-  }
-  return `<a class="brand" href="https://joegaudet.com/switchyard/">${switchyardLogo}<span>switchyard</span>${TAG}</a>`
+  const markup = (svg: string, name: string) =>
+    `${svg ? `<span class="brand-mark">${svg}</span>` : ''}${name ? `<span class="brand-name">${esc(name)}</span>` : ''}`
+  if (l && (l.name || mark))
+    return `<span class="brand">${markup(mark?.markup ?? '', l.name ?? '')}</span>`
+  return `<a class="brand" href="https://joegaudet.com/switchyard/">${markup(switchyardLogo, 'switchyard')}</a>`
 }
 
 /** The colours of one theme: the accent, the accent for text and the soft accent for chips. */
