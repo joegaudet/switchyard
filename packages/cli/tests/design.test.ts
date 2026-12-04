@@ -1,5 +1,5 @@
 // `switchyard design`: each check rule gets a design that breaks it.
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -375,6 +375,84 @@ describe('design build', () => {
   it('has no name of the product that the page came from', async () => {
     const { html } = await buildDesign(dir)
     expect(html).not.toMatch(/casefleet|casey|\bprd\b/i)
+  })
+})
+
+describe('design build with a skillsaw livery', () => {
+  /** Writes `.skillsaw/config.json` with this livery into `root` (default: above the design). */
+  function livery(value: Record<string, string>, root = tmp) {
+    mkdirSync(join(root, '.skillsaw'), { recursive: true })
+    writeFileSync(join(root, '.skillsaw/config.json'), JSON.stringify({ livery: value }))
+  }
+  const brand = (html: string) =>
+    /<(?:a|span) class="brand"[\s\S]*?<\/(?:a|span)>\s*<div class="bar-tools">/.exec(html)![0]
+
+  it('keeps the Switchyard look when the repo has no livery', async () => {
+    const { html } = await buildDesign(dir, { typecheck: false })
+    expect(brand(html)).toContain('href="https://joegaudet.com/switchyard/"')
+    expect(brand(html)).toContain('<span>switchyard</span>')
+    expect(html).not.toContain('id="sd-livery"')
+  })
+
+  it('uses the name, the logo, the colours and the fonts of the livery', async () => {
+    writeFileSync(
+      join(tmp, 'logo.svg'),
+      '<?xml version="1.0"?><svg xmlns="http://www.w3.org/2000/svg" onload="alert(1)"><script>alert(2)</script><rect width="8" height="8"/></svg>',
+    )
+    livery({
+      name: 'Acme <Ops>',
+      logo: 'logo.svg',
+      accent: '#e11d48',
+      accentDark: '#fb7185',
+      fontSans: '"IBM Plex Sans", sans-serif',
+      fontMono: '"IBM Plex Mono", monospace',
+      fontsUrl: 'https://fonts.example.com/css?family=Plex',
+    })
+    const { html } = await buildDesign(dir, { typecheck: false })
+    const bar = brand(html)
+    expect(bar).toContain('Acme &#60;Ops&#62;')
+    expect(bar).toContain('<rect width="8" height="8"/>')
+    expect(bar).not.toMatch(/switchyard|onload|<script|<\?xml/)
+    expect(bar).toContain('<span class="brand-tag">design</span>')
+    const css = /<style id="sd-livery">([\s\S]*?)<\/style>/.exec(html)![1]!
+    expect(css).toContain('--sd-accent: #e11d48')
+    expect(css).toContain('--sd-accent: #fb7185')
+    expect(css).toContain('--sd-sans: "IBM Plex Sans", sans-serif')
+    expect(css).toContain('--sd-mono: "IBM Plex Mono", monospace')
+    // The page has no outside requests: the font stylesheet is not loaded.
+    expect(html).not.toContain('fonts.example.com')
+    expect(html).toMatch(/<link rel="icon" href="data:image\/svg\+xml;base64,/)
+  })
+
+  it('makes the dark accent from the accent, and shows a PNG logo with no name', async () => {
+    writeFileSync(join(tmp, 'logo.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]))
+    livery({ accent: '#0f766e', logo: 'logo.png' })
+    const { html } = await buildDesign(dir, { typecheck: false })
+    expect(brand(html)).toContain('<img alt="" src="data:image/png;base64,iVBORw==">')
+    expect(html).toContain('--sd-accent: color-mix(in oklab, #0f766e 62%, #fff)')
+    expect(html).not.toContain('--sd-sans: ')
+  })
+
+  it('stops at the repo root, so a livery above the repo does not apply', async () => {
+    livery({ name: 'Outside', accent: '#e11d48' })
+    mkdirSync(join(dir, '.git'))
+    const { html } = await buildDesign(dir, { typecheck: false })
+    expect(html).not.toContain('id="sd-livery"')
+  })
+
+  it('refuses a livery with a bad colour, a bad font list or a logo outside the repo', async () => {
+    livery({ accent: 'red' })
+    await expect(buildDesign(dir, { typecheck: false })).rejects.toThrow(
+      '.skillsaw/config.json: livery.accent must be a colour such as #e11d48',
+    )
+    livery({ accent: '#e11d48', fontSans: 'Plex; } body { display: none' })
+    await expect(buildDesign(dir, { typecheck: false })).rejects.toThrow(
+      'livery.fontSans must be a list of font names',
+    )
+    livery({ accent: '#e11d48', logo: '../logo.svg' })
+    await expect(buildDesign(dir, { typecheck: false })).rejects.toThrow(
+      'livery.logo must be a path inside the repo',
+    )
   })
 })
 

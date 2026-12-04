@@ -1,0 +1,179 @@
+// The skillsaw livery of the repo, for the page of a design: the project name, the logo, the
+// signal colours and the fonts in `livery` of `.skillsaw/config.json`. With no livery, the page
+// keeps the Switchyard look. The page has no outside requests, so `fontsUrl` is not used.
+import { existsSync, readFileSync } from 'node:fs'
+import { isPlainObject, isString } from '@sindresorhus/is'
+import { dirname, extname, isAbsolute, join, normalize } from 'node:path'
+import { DesignError } from './analyze.js'
+
+const CONFIG = '.skillsaw/config.json'
+// The same checks as skillsaw, so that a livery that skillsaw accepts works here.
+const HEX = /^#[0-9a-fA-F]{6}$/
+const FONT = /^[\w\s"',.-]+$/
+const IMAGES: Record<string, string> = {
+  '.png': 'image/png',
+  '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.webp': 'image/webp',
+  '.gif': 'image/gif',
+}
+
+/** A livery, with each value checked. `root` is the folder that holds `.skillsaw/`. */
+export interface Livery {
+  root: string
+  name?: string
+  logo?: string
+  accent?: string
+  accentDark?: string
+  fontSans?: string
+  fontMono?: string
+}
+
+const esc = (s: string) => s.replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`)
+
+/** The folder of the nearest `.skillsaw/config.json` above `dir`, up to the root of the repo. */
+function configRoot(dir: string): string | undefined {
+  for (let d = dir; ; d = dirname(d)) {
+    if (existsSync(join(d, CONFIG))) return d
+    if (existsSync(join(d, '.git')) || dirname(d) === d) return undefined
+  }
+}
+
+function fail(key: string, why: string): never {
+  throw new DesignError(`${CONFIG}: livery.${key} ${why}`)
+}
+
+/** Checks the livery of the config, or throws a {@link DesignError} that names the bad key. */
+function check(root: string, raw: Record<string, unknown>): Livery {
+  const value = (key: string) => {
+    const v = raw[key]
+    if (v === undefined || v === '') return undefined
+    if (!isString(v)) fail(key, 'must be a text')
+    return v
+  }
+  const l: Livery = { root }
+  for (const key of ['accent', 'accentDark'] as const) {
+    const v = value(key)
+    if (v !== undefined && !HEX.test(v)) fail(key, 'must be a colour such as #e11d48')
+    l[key] = v
+  }
+  for (const key of ['fontSans', 'fontMono'] as const) {
+    const v = value(key)
+    if (v !== undefined && !FONT.test(v)) fail(key, 'must be a list of font names')
+    l[key] = v
+  }
+  const logo = value('logo')
+  if (logo !== undefined) {
+    const clean = normalize(logo)
+    if (isAbsolute(clean) || clean.startsWith('..')) fail('logo', 'must be a path inside the repo')
+    l.logo = clean
+  }
+  l.name = value('name')
+  return l
+}
+
+/**
+ * The livery of the repo that holds `dir`, or undefined when it has none. The search goes up
+ * from `dir` and stops at the folder that has `.git`.
+ */
+export function findLivery(dir: string): Livery | undefined {
+  const root = configRoot(dir)
+  if (!root) return undefined
+  let config: unknown
+  try {
+    config = JSON.parse(readFileSync(join(root, CONFIG), 'utf8'))
+  } catch (e) {
+    throw new DesignError(`${CONFIG}: ${(e as Error).message}`)
+  }
+  const raw = isPlainObject(config) ? config.livery : undefined
+  return isPlainObject(raw) ? check(root, raw) : undefined
+}
+
+/** Removes the parts of an SVG that can run code: scripts, event attributes and script links. */
+export function safeSvg(svg: string): string {
+  return svg
+    .replace(/<\?xml[^>]*\?>/gi, '')
+    .replace(/<!doctype[^>]*>/gi, '')
+    .replace(/<script[\s\S]*?<\/script\s*>/gi, '')
+    .replace(/<script[^>]*\/>/gi, '')
+    .replace(/<foreignObject[\s\S]*?<\/foreignObject\s*>/gi, '')
+    .replace(/\son[a-z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/gi, '')
+    .replace(/(href|xlink:href)\s*=\s*("\s*javascript:[^"]*"|'\s*javascript:[^']*')/gi, '')
+    .trim()
+}
+
+/** The logo file as markup and as a data URI, or undefined when the file is absent or not an image. */
+function logo(l: Livery): { markup: string; uri: string } | undefined {
+  const file = l.logo ? join(l.root, l.logo) : ''
+  if (!file || !existsSync(file)) return undefined
+  const ext = extname(file).toLowerCase()
+  if (ext === '.svg') {
+    const svg = safeSvg(readFileSync(file, 'utf8'))
+    return { markup: svg, uri: `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}` }
+  }
+  const mime = IMAGES[ext]
+  if (!mime) return undefined
+  const uri = `data:${mime};base64,${readFileSync(file).toString('base64')}`
+  return { markup: `<img alt="" src="${uri}">`, uri }
+}
+
+const TAG = '<span class="brand-tag">design</span>'
+
+/**
+ * The brand of the top bar. With a livery that has a name or a logo: that name and logo, with no
+ * link. Else the Switchyard mark, with a link to the Switchyard guide.
+ */
+export function brandMarkup(l: Livery | undefined, switchyardLogo: string): string {
+  const mark = l && logo(l)
+  if (l && (l.name || mark)) {
+    const name = l.name ? `<span>${esc(l.name)}</span>` : ''
+    return `<span class="brand">${mark?.markup ?? ''}${name}${TAG}</span>`
+  }
+  return `<a class="brand" href="https://joegaudet.com/switchyard/">${switchyardLogo}<span>switchyard</span>${TAG}</a>`
+}
+
+/** The colours of one theme: the accent, the accent for text and the soft accent for chips. */
+function accentVars(accent: string, ink: string, soft: string): string {
+  return [
+    `--sd-accent: ${accent}`,
+    `--sd-accent-ink: ${ink}`,
+    `--sd-accent-soft: ${soft}`,
+    `--sd-xml-tag: ${ink}`,
+  ].join('; ')
+}
+
+/** The favicon and the style that put the livery on the page, or '' with no livery. */
+export function liveryHead(l: Livery | undefined): string {
+  if (!l) return ''
+  const light: string[] = []
+  const dark: string[] = []
+  if (l.accent) {
+    const a = l.accent
+    const d = l.accentDark ?? `color-mix(in oklab, ${a} 62%, #fff)`
+    light.push(
+      accentVars(a, `color-mix(in oklab, ${a} 78%, #000)`, `color-mix(in oklab, ${a} 14%, #fff)`),
+    )
+    dark.push(
+      accentVars(
+        d,
+        `color-mix(in oklab, ${d} 55%, #fff)`,
+        `color-mix(in oklab, ${d} 30%, #111a2e)`,
+      ),
+    )
+  } else if (l.accentDark) {
+    dark.push(`--sd-accent: ${l.accentDark}`)
+  }
+  if (l.fontSans) light.push(`--sd-sans: ${l.fontSans}`)
+  if (l.fontMono) light.push(`--sd-mono: ${l.fontMono}`)
+  const darkCss = dark.length ? dark.join('; ') : ''
+  const css = [
+    light.length ? `:root { ${light.join('; ')} }` : '',
+    darkCss
+      ? `@media (prefers-color-scheme: dark) { :root:not([data-theme='light']) { ${darkCss} } }`
+      : '',
+    darkCss ? `:root[data-theme='dark'] { ${darkCss} }` : '',
+  ].filter(Boolean)
+  const square = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16"><rect width="16" height="16" rx="4" fill="${l.accent ?? '#4f46e5'}"/></svg>`
+  const uri = logo(l)?.uri ?? `data:image/svg+xml;base64,${Buffer.from(square).toString('base64')}`
+  return `<link rel="icon" href="${uri}" /><style id="sd-livery">${css.join('\n')}</style>`
+}

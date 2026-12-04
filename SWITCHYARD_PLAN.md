@@ -287,6 +287,10 @@ folder: `machine.ts`, `design.ts` (`defineDesign`, from `@switchyard-ts/cli/desi
 
 - The page has no outside requests, so it works as a file, in the guide and as a claude.ai
   artifact. `@switchyard-ts/graph` draws the chart; the page has no Mermaid runtime.
+- The page uses the skillsaw livery of the repo, when there is one: the project name, the logo,
+  the accent colours and the fonts of `livery` in `.skillsaw/config.json`. The search goes up from
+  the design folder and stops at the folder with `.git`. The page loads no web font, so
+  `fontsUrl` has no effect. With no livery, the page has the Switchyard look.
 - The JSDoc of the model is the note of each state and the reason of each transition. `check`
   fails when one is absent. The tours are checks.
 - The SCXML on the page has the chart's state paths as ids and the reasons as comments. `check`
