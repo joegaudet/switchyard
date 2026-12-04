@@ -1,15 +1,18 @@
 name: pages
 
 # Publishes docs/site to GitHub Pages, with the guide built into guide/, the Jig stories (built
-# from test-app) into stories/, and the API reference into api/. The guide and the stories are
-# built from main; the reference from the latest release's sources, so it never shows unreleased
-# API: release.yml dispatches this after publishing, and a push to main keeps the reference at
-# that release.
+# from test-app) into stories/, the API reference into api/, and the skillsaw knowledge base of
+# the plan (docs/prd and docs/index.html) into docs/. The guide and the stories are built from
+# main; the reference from the latest release's sources, so it never shows unreleased API:
+# release.yml dispatches this after publishing, and a push to main keeps the reference at that
+# release.
 on:
   push:
     branches: [main]
     paths:
       - 'docs/site/**'
+      - 'docs/prd/**'
+      - 'docs/index.html'
       - 'docs-app/**'
       - 'test-app/tests/stories/**'
       - 'test-app/jig/**'
@@ -71,6 +74,9 @@ jobs:
       - run: |
           cp -R docs/site _site
           cp -R docs/api _site/api
+          # The skillsaw knowledge base (the plan) at joegaudet.com/switchyard/docs/.
+          mkdir -p _site/docs
+          cp -R docs/prd docs/index.html _site/docs/
       - uses: actions/upload-pages-artifact@v5
       - id: deployment
         uses: actions/deploy-pages@v5

@@ -1,0 +1,11 @@
+{
+  "livery": {
+    "name": "Switchyard",
+    "logo": "docs/site/logo.svg",
+    "accent": "#4f46e5",
+    "accentDark": "#818cf8"
+  },
+  "tracker": {
+    "pagesUrl": "https://joegaudet.com/switchyard"
+  }
+}
