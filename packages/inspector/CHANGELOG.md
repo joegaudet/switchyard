@@ -1,5 +1,12 @@
 # @switchyard-ts/inspector
 
+## 0.7.0
+
+### Patch Changes
+
+- @switchyard-ts/core@0.7.0
+  - @switchyard-ts/interop@0.7.0
+
 ## 0.6.0
 
 ### Patch Changes
