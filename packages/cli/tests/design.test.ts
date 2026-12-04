@@ -388,6 +388,8 @@ describe('design build with a skillsaw livery', () => {
     /<(?:a|span) class="brand"[\s\S]*?<\/(?:a|span)>\s*<div class="bar-tools">/.exec(html)![0]
 
   it('keeps the Switchyard look when the repo has no livery', async () => {
+    // The design is a repo of its own, so the search stops before the livery of this repo.
+    mkdirSync(join(tmp, '.git'))
     const { html } = await buildDesign(dir, { typecheck: false })
     expect(brand(html)).toContain('href="https://joegaudet.com/switchyard/"')
     expect(brand(html)).toContain('<span>switchyard</span>')
