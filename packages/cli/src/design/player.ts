@@ -698,9 +698,18 @@ try {
 } catch {
   // No storage: the OS theme applies.
 }
-q('#theme').addEventListener('click', () => {
+// The label of a skillsaw page: the theme that a click gives.
+const themeButton = q('#theme')
+const themeLabel = () => {
+  themeButton.textContent = isDark() ? '☀ Light' : '☾ Dark'
+  themeButton.setAttribute('aria-label', isDark() ? 'Switch to light mode' : 'Switch to dark mode')
+}
+systemDark.addEventListener('change', themeLabel)
+themeLabel()
+themeButton.addEventListener('click', () => {
   const next = isDark() ? 'light' : 'dark'
   document.documentElement.dataset.theme = next
+  themeLabel()
   try {
     localStorage.setItem(themeKey, next)
   } catch {
