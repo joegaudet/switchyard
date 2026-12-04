@@ -1,5 +1,12 @@
 # @switchyard-ts/skills
 
+## 0.7.0
+
+### Patch Changes
+
+- ebb5149: `switchyard design build` uses the skillsaw livery of the repo, when there is one: the project name, the logo, the accent colours and the fonts of `livery` in `.skillsaw/config.json`. The page still has no outside requests, so `fontsUrl` has no effect. A livery with a bad colour, a bad font list or a logo outside the repo stops the build with the key that is wrong. With no livery, the page has the Switchyard look.
+- 3a4faf2: Write four sentences of the rule and the `switchyard-design` skill in ASD-STE100, so that they pass `skillsaw prose check`. The meaning does not change.
+
 ## 0.6.0
 
 ### Minor Changes
