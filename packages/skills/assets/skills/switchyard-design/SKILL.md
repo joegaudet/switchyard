@@ -9,6 +9,11 @@ A machine design is one folder with three files. `switchyard design build` turns
 page, `machine.html`, that people can use to try the machine before anyone builds it. The page
 has no outside requests, so it works as a file, in a docs site and as a claude.ai artifact.
 
+When the repo has a skillsaw livery (`livery` in `.skillsaw/config.json`), the page uses its
+project name, logo, accent colours and fonts. The page loads no web font, so `fontsUrl` has no
+effect. With no livery, the page has the Switchyard look. Do not copy the livery into the
+design files: `build` reads it each time.
+
 | File         | What it is                                                                                                                                |
 | ------------ | ----------------------------------------------------------------------------------------------------------------------------------------- |
 | `machine.ts` | The Switchyard model. Its JSDoc is the note of each state and the reason of each transition.                                              |
