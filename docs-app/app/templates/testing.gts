@@ -17,7 +17,7 @@ class FetcherHarness extends ComponentHarness &lbrace;
   status = () =&gt; this.statusLine.text()
 &rbrace;</code></pre>
   <h2>Time</h2>
-  <p><code>useManualClock(Fetch)</code> gives the machine a clock that moves only when you advance it, and <code>@after</code> fires only then.</p>
+  <p><code>useManualClock(Fetch)</code> gives the machine a clock that moves only when you advance it. <code>@after</code> fires only then.</p>
   <pre><code class="language-typescript">import &lbrace; useManualClock &rbrace; from '@switchyard-ts/test'
 
 const clock = useManualClock(Fetch)
@@ -31,18 +31,18 @@ await fetcher.status.should.equal('retrying')</code></pre>
     <code>assert.machineIn</code> for QUnit.
   </p>
   <h2>Coverage</h2>
-  <p><code>coverage(Fetch)</code> watches machines while your tests run and reports the states no test reached and the transitions no test took.</p>
+  <p><code>coverage(Fetch)</code> watches machines while your tests run. It reports the states that no test reached and the transitions that no test took.</p>
   <pre><code class="language-typescript">const cov = coverage(Fetch)
 cov.track(fetch)
 // … the test …
 console.log(String(cov.report())) // states 4/5, transitions 5/7, and which</code></pre>
   <h2>Model-based tests</h2>
   <p>
-    The machine already says what the UI should do. <code>@switchyard-ts/harnessed</code> walks its
-    paths and turns each into a test that drives the real UI through a
-    <a href="https://joegaudet.com/harnessed/">harnessed</a> harness, checking the screen after
-    every step. Add a state and the tests that reach it appear; break a button and the path through
-    it fails.
+    The machine already says what the UI must do. <code>@switchyard-ts/harnessed</code> walks its
+    paths and turns each path into a test. The test drives the real UI through a
+    <a href="https://joegaudet.com/harnessed/">harnessed</a> harness, and checks the screen after
+    each step. If you add a state, tests that reach it appear. If you break a button, the path
+    through it fails.
   </p>
   <pre><code class="language-typescript">for (const t of modelTests(&lbrace;
   machine: () =&gt; new Fetch(),

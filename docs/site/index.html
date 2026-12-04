@@ -6,7 +6,7 @@
     <title>switchyard</title>
     <meta
       name="description"
-      content="Statecharts for Ember, written as classes. States are real-enums values, events are decorated methods, context is tracked fields. Everything xstate does, on the same semantics, with diagrams drawn from the code."
+      content="Statecharts for Ember, written as classes. States are real-enums values, events are decorated methods, and context is tracked fields. It does everything that xstate does, with the same semantics. Diagrams come from the code."
     />
     <link rel="canonical" href="https://joegaudet.com/switchyard/" />
     <!-- Link previews (Slack, X, LinkedIn, iMessage). The card's source is docs/social-card.html. -->
@@ -434,7 +434,7 @@
             alt="The Fetch machine's statechart: idle, loading (first, retrying, history), done, failed."
           />
           <figcaption>
-            This is the machine below, drawn by <code>npx switchyard diagram fetch.ts</code>. In
+            This is the machine below. <code>npx switchyard diagram fetch.ts</code> draws it. In
             your app, <code>&lt;SwitchyardDebug&gt;</code> draws it live.
           </figcaption>
         </figure>
@@ -481,16 +481,17 @@ class Fetch extends Machine&lt;FetchState&gt; {
           <article>
             <h3>Events are methods</h3>
             <p>
-              <code>fetch.retry()</code> sends the event, typed by its signature. Guards point at
-              getters over your tracked fields, typed. <code>can(FetchState.Loading)</code> knows
-              what is allowed now.
+              <code>fetch.retry()</code> sends the event, with the types of its signature. Guards
+              point at typed getters over your tracked fields. <code>can(FetchState.Loading)</code>
+              knows what the machine permits now.
             </p>
           </article>
           <article>
             <h3>The semantics are xstate's</h3>
             <p>
-              Run-to-completion on the SCXML algorithm, checked against xstate itself. Export to
-              xstate JSON or SCXML, import from them, or generate a class from an xstate config.
+              Run-to-completion on the SCXML algorithm. Tests check it against xstate itself. You
+              can export to xstate JSON or SCXML, and import from them. You can also generate a
+              class from an xstate config.
             </p>
           </article>
         </div>
@@ -514,8 +515,8 @@ export default class UserCard extends Component {
           Templates re-render on transitions. Services hold app-wide machines.
           <code>await settled()</code> waits for invokes and timers.
           <code>&lt;SwitchyardAnnouncer&gt;</code> tells screen readers what changed. Snapshots
-          restore across reloads, and <code>bindField</code> puts a state in a record or the URL.
-          Already on <a href="guide/#/ember-concurrency">ember-concurrency</a>?
+          restore across reloads, and <code>bindField</code> puts a state in a record or the URL. If
+          you already use <a href="guide/#/ember-concurrency">ember-concurrency</a>,
           <code>@invoke</code> runs your tasks and cancels them when the state exits.
           <a href="guide/#/ember">In Ember →</a>
         </p>
@@ -525,9 +526,10 @@ export default class UserCard extends Component {
         <p class="eyebrow">Diagrams</p>
         <h2>Diagrams drawn from the class</h2>
         <p>
-          Mermaid for READMEs and pull requests, DOT, SVG laid out by ELK, a class-interface view
-          with payload types, the live actor tree, and a live in-app view that lights up the active
-          states. From the command line, at build time with the Vite plugin, or in your app.
+          Switchyard draws Mermaid for READMEs and pull requests, DOT, and SVG with an ELK layout.
+          It also draws a class-interface view with payload types, and the live actor tree. A live
+          in-app view lights up the active states. Draw them from the command line, at build time
+          with the Vite plugin, or in your app.
           <a href="guide/#/diagrams">Diagrams →</a>
         </p>
       </section>
@@ -536,9 +538,9 @@ export default class UserCard extends Component {
         <p class="eyebrow">Design</p>
         <h2>Try the machine before you build the screen</h2>
         <p>
-          <code>switchyard design</code> turns a model, its words and a sketch of the UI into one
-          page that runs the real machine: a live chart, a live XML (SCXML) view, the reason for
-          each transition, and walkthroughs that are also checks. The same page shows the machine as
+          <code>switchyard design</code> turns a model, its words and a UI sketch into one page that
+          runs the real machine. It has a live chart, a live XML (SCXML) view and the reason for
+          each transition. Its walkthroughs are also checks. The same page shows the machine as
           xstate JSON, Mermaid, a Drizzle table, a Prisma model and server code. The
           <code>switchyard-design</code> skill writes one with a coding agent and can publish it as
           a claude.ai artifact. The example below is an order with payment, as live XML.
@@ -560,9 +562,9 @@ export default class UserCard extends Component {
         <p class="eyebrow">Testing</p>
         <h2>Tests that walk each path of the machine</h2>
         <p>
-          A manual clock for timers, <code>toBeIn</code> and <code>assert.machineIn</code>, a
-          coverage report of states and transitions no test reached, and model-based tests that walk
-          every path and drive the real UI through
+          Tests get a manual clock for timers, and the checks <code>toBeIn</code> and
+          <code>assert.machineIn</code>. A coverage report shows the states and transitions that no
+          test reached. Model-based tests walk each path and drive the real UI through
           <a href="https://joegaudet.com/harnessed/">harnessed</a>.
           <a href="guide/#/testing">Testing →</a>
         </p>
@@ -593,8 +595,8 @@ export default class UserCard extends Component {
             <tr>
               <td><code>@switchyard-ts/ember-concurrency</code></td>
               <td>
-                Run ember-concurrency tasks from <code>@invoke</code>; leaving the state cancels
-                them
+                Run ember-concurrency tasks from <code>@invoke</code>, which cancels them when the
+                state exits
               </td>
             </tr>
             <tr>

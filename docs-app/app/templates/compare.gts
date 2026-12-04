@@ -1,9 +1,9 @@
 <template>
   <h1>Compared</h1>
   <p>
-    The same machine, a submit button that is idle, busy while it saves, then shows success or an
-    error, three ways. All three run statecharts with the same semantics; they differ in where the
-    machine lives and how Ember sees it.
+    Below are three ways to write the same machine. The machine is a submit button. It is idle, then
+    busy while it saves, then it shows success or an error. All three run statecharts with the same
+    semantics. They differ in where the machine lives and how Ember sees it.
   </p>
   <h2>Switchyard</h2>
   <pre><code class="language-typescript">class Button extends State &lbrace;
@@ -45,31 +45,31 @@ button = machine(this, new Submit(() =&gt; this.args.onSubmit()))</code></pre>
 &rbrace;))
 // buttonMachine: an xstate v4 createMachine config like the one above</code></pre>
   <p>
-    Using ember-concurrency for async work? A machine can run your existing tasks; see
+    If you use ember-concurrency for async work, a machine can run your existing tasks. See
     <a href="#/ember-concurrency">With ember-concurrency</a>.
   </p>
   <h2>Side by side</h2>
   <table class="matrix">
     <thead><tr><th></th><th>Switchyard</th><th>xstate v5</th><th>ember-statecharts</th></tr></thead>
     <tbody>
-      <tr><td>Machine is written as</td><td>a class with decorators</td><td>a config object</td><td>an xstate v4 config object</td></tr>
+      <tr><td>A machine is</td><td>a class with decorators</td><td>a config object</td><td>an xstate v4 config object</td></tr>
       <tr><td>States are</td><td>real-enums values</td><td>strings</td><td>strings</td></tr>
       <tr><td>Events are</td><td>typed methods</td><td><code>send(&lbrace; type &rbrace;)</code></td><td><code>send('TYPE')</code></td></tr>
-      <tr><td>Context is</td><td><code>@tracked</code> fields</td><td>immutable, via <code>assign</code></td><td>immutable, via <code>assign</code></td></tr>
+      <tr><td>Context is</td><td><code>@tracked</code> fields</td><td>immutable, with <code>assign</code></td><td>immutable, with <code>assign</code></td></tr>
       <tr><td>Hierarchy, parallel, history, guards, delays</td><td>✓</td><td>✓</td><td>✓ (xstate v4)</td></tr>
       <tr><td>Invoked and spawned actors, system, emit</td><td>✓</td><td>✓</td><td>xstate v4's subset</td></tr>
       <tr><td>Templates track it</td><td>✓, directly</td><td>by hand</td><td>✓, through a resource</td></tr>
       <tr><td>Stops with its owner</td><td>✓ <code>machine(this, …)</code></td><td>by hand</td><td>✓</td></tr>
       <tr><td>Test waiters for timers and invokes</td><td>✓</td><td>by hand</td><td>—</td></tr>
-      <tr><td>Diagrams from code</td><td>✓ Mermaid, DOT, SVG, live</td><td>Stately Studio</td><td>via xstate</td></tr>
+      <tr><td>Diagrams from code</td><td>✓ Mermaid, DOT, SVG, live</td><td>Stately Studio</td><td>through xstate</td></tr>
       <tr><td>Stately Inspector</td><td>✓ <code>connectInspector</code></td><td>✓</td><td>—</td></tr>
       <tr><td>Model-based testing</td><td>✓ on harnessed</td><td><code>@xstate/graph</code></td><td>—</td></tr>
       <tr><td>Last release (Nov 2026)</td><td>0.x</td><td>5.x, active</td><td>0.16.1, Feb 2023</td></tr>
     </tbody>
   </table>
   <p>
-    If your team already thinks in xstate configs, or shares machines with a React codebase, xstate
-    is the better fit; Switchyard exports to and imports from it. If your machines live in an Ember
-    app and you would rather they read like the rest of your classes, that is what Switchyard is for.
+    If your team already uses xstate configs, or shares machines with a React codebase, xstate is
+    the better fit. Switchyard can export to xstate and import from it. Switchyard is for machines
+    that live in an Ember app. Use it if you want them to read like the rest of your classes.
   </p>
 </template>

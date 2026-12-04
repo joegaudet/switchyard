@@ -1,6 +1,6 @@
 <template>
   <h1>In Ember</h1>
-  <p>Import <code>@switchyard-ts/ember</code> once, in your app. That one import makes machines tracked and their timers and invokes test waiters.</p>
+  <p>Import <code>@switchyard-ts/ember</code> once, in your app. That import makes machines tracked. It also turns their timers and invokes into test waiters.</p>
   <pre><code class="language-typescript">// app/app.ts
 import '@switchyard-ts/ember'</code></pre>
   <h2>In a component</h2>
@@ -16,11 +16,11 @@ export default class UserCard extends Component &lbrace;
   &lt;/template&gt;
 &rbrace;</code></pre>
   <ul>
-    <li>Everything a template reads from a machine (<code>state</code>, <code>matches</code>, <code>can</code>, <code>status</code>, <code>actors</code>) is tracked; context is your own <code>@tracked</code> fields.</li>
-    <li><code>machine(owner, instance)</code> ties the machine to the owner's lifetime: destroying the owner stops it, aborts its invokes and clears its timers.</li>
+    <li>Ember tracks each value that a template reads from a machine (<code>state</code>, <code>matches</code>, <code>can</code>, <code>status</code>, <code>actors</code>). Context is your own <code>@tracked</code> fields.</li>
+    <li><code>machine(owner, instance)</code> ties the machine to the lifetime of the owner. When Ember destroys the owner, the machine stops. It also aborts its invokes and clears its timers.</li>
   </ul>
   <h2>On a service</h2>
-  <p>A machine on a service is shared by everything that injects it, like the session in the <a href="#/persistence">persistence</a> example.</p>
+  <p>Everything that injects a service shares a machine on that service. The session in the <a href="#/persistence">persistence</a> example is such a machine.</p>
   <pre><code class="language-typescript">export default class AuthService extends Service &lbrace;
   session = machine(this, new Auth())
 &rbrace;</code></pre>
@@ -33,15 +33,16 @@ export default class UserCard extends Component &lbrace;
   <h2>Decorators</h2>
   <p>
     Ember apps compile decorators with decorator-transforms (legacy semantics). Switchyard's
-    decorators work in both modes; the one difference is fields: write
+    decorators work in both modes. The one difference is fields. Write
     <code>@is() declare isIdle: boolean</code> and <code>@region(Toggle) declare bold: Toggle</code>
-    where standard decorators would use <code>accessor</code>.
+    where standard decorators use <code>accessor</code>.
   </p>
   <h2>Tests</h2>
   <p>
     <code>await settled()</code> waits for <code>@invoke</code> promises and <code>@after</code>
-    timers. A long timer holds <code>settled()</code> that long: give such machines a manual clock
-    with <code>useManualClock</code>. QUnit gets <code>assert.machineIn(m, State.X)</code> from
+    timers. A long timer makes <code>settled()</code> wait until the timer ends. So give such
+    machines a manual clock with <code>useManualClock</code>. QUnit gets
+    <code>assert.machineIn(m, State.X)</code> from
     <code>setupMachineAssertions(assert)</code>.
   </p>
 </template>
