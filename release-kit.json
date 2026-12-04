@@ -1,0 +1,7 @@
+{
+  "repo": "joegaudet/switchyard",
+  "npm": {
+    "packages": "packages/*"
+  },
+  "pages": true
+}
