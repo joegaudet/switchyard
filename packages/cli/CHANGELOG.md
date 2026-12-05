@@ -1,5 +1,17 @@
 # @switchyard-ts/cli
 
+## 0.8.0
+
+### Minor Changes
+
+- 0fc48ac: The top bar of a design page has the look of the top bar of a skillsaw page: the livery mark and name at the left, and a Light or Dark theme button at the right. The "design" tag is gone; the overline of the sheet gives the kind.
+
+### Patch Changes
+
+- @switchyard-ts/core@0.8.0
+  - @switchyard-ts/graph@0.8.0
+  - @switchyard-ts/interop@0.8.0
+
 ## 0.7.0
 
 ### Minor Changes

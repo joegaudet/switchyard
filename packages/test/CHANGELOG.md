@@ -1,5 +1,12 @@
 # @switchyard-ts/test
 
+## 0.8.0
+
+### Patch Changes
+
+- @switchyard-ts/core@0.8.0
+  - @switchyard-ts/graph@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes

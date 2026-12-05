@@ -1,5 +1,12 @@
 # @switchyard-ts/ember-concurrency
 
+## 0.8.0
+
+### Patch Changes
+
+- @switchyard-ts/core@0.8.0
+  - @switchyard-ts/ember@0.8.0
+
 ## 0.7.0
 
 ### Patch Changes
