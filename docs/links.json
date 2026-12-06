@@ -1,0 +1,15 @@
+{
+  "issues": {},
+  "items": {},
+  "pages": {
+    "prd/2026-11-21-switchyard-plan": {
+      "kind": "prd",
+      "onePager": null,
+      "path": "docs/prd/2026-11-21-switchyard-plan/index.html",
+      "title": "Switchyard: plan",
+      "tracker": null
+    }
+  },
+  "tracker": null,
+  "version": 1
+}
