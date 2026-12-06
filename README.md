@@ -46,6 +46,38 @@ Site and guide, with a live example on every page: **https://joegaudet.com/switc
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). The plan and each design decision are in the
 [knowledge base](https://joegaudet.com/switchyard/docs/index.html).
 
+## With or without Veneer
+
+[Veneer](https://joegaudet.com/veneer/) is a downstream distribution of Ember. It is optional.
+Switchyard does not import it, and it works the same on stock Ember. Veneer is not released yet,
+so no Veneer package is on npm.
+
+Veneer does not change a machine, because a machine is a TypeScript class. In a template, an
+argument of `send` can be an object literal.
+
+Without Veneer (stock Ember):
+
+```gts
+import { hash } from '@ember/helper'
+
+<template>
+  <button type="button" {{on "click" (send this.cart "add" (hash sku=@item.sku qty=1))}}>Add</button>
+</template>
+```
+
+With Veneer:
+
+```gts
+<template>
+  <button type="button" {{on "click" (send this.cart "add" { sku: @item.sku, qty: 1 })}}>Add</button>
+</template>
+```
+
+The Vite plugin `veneerLiterals()` changes the literal to the `(hash)` call of the first example.
+The `add` transition gets the same object. Before ember-source 7.1, `hash` is not a keyword. Then
+use `veneerLiterals({ importHelpers: true })`. To keep a state in the URL, use `bindField` with
+`{ mode: 'accessor' }` on a controller. It works on stock Ember.
+
 ## License
 
 MIT
