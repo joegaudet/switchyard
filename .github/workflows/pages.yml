@@ -2,10 +2,10 @@ name: pages
 
 # Publishes docs/site to GitHub Pages, with the guide built into guide/, the Jig stories (built
 # from test-app) into stories/, the API reference into api/, and the skillsaw knowledge base of
-# the plan (docs/prd and docs/index.html) into docs/. The guide and the stories are built from
-# main; the reference from the latest release's sources, so it never shows unreleased API:
-# release.yml dispatches this after publishing, and a push to main keeps the reference at that
-# release.
+# the plan (one bundle in docs/, from `skillsaw publish tree`). The guide and the stories are
+# built from main; the reference from the latest release's sources, so it never shows
+# unreleased API: release.yml dispatches this after publishing, and a push to main keeps the
+# reference at that release.
 on:
   push:
     branches: [main]
@@ -13,6 +13,8 @@ on:
       - 'docs/site/**'
       - 'docs/prd/**'
       - 'docs/index.html'
+      - 'docs/tree.json'
+      - '.skillsaw/config.json'
       - 'docs-app/**'
       - 'test-app/tests/stories/**'
       - 'test-app/jig/**'
@@ -73,9 +75,9 @@ jobs:
       - run: |
           cp -R docs/site _site
           cp -R docs/api _site/api
-          # The skillsaw knowledge base (the plan) at joegaudet.com/switchyard/docs/.
-          mkdir -p _site/docs
-          cp -R docs/prd docs/index.html _site/docs/
+          # The skillsaw knowledge base (the plan) as one bundle at joegaudet.com/switchyard/docs/:
+          # the viewer, each page at its old address and the Markdown map for agents.
+          npx -y @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
       - uses: actions/upload-pages-artifact@v5
 
   deploy:

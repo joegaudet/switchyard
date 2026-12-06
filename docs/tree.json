@@ -13,7 +13,25 @@
       "group": "plan"
     }
   },
-  "published": {},
+  "published": {
+    "tree": {
+      "url": "https://claude.ai/artifact/KF2zXHH9xNdwx45x8v9bg2",
+      "hash": "2e678b3444b619ddecf0d3249cb99f14955488945fb7b75df916ea4be0471050",
+      "pages": {
+        "prd/2026-11-21-switchyard-plan": "1748efdf6137d57bcfadda38b5a6742bcff17db741361ce4120540efb78516ce",
+        "prd/index": "f5c21ff251e51698f22a296334a9409b91eb419ba2d5dcd5d5c05b40ccc68da1",
+        "tree": "d4962daebbdaeab240d565b6e63e70952ee2687119dfc128406a25fb64ba8135"
+      },
+      "assets": [
+        "386f9b9f2c7d.css",
+        "9349850fe70e.js",
+        "c283cf60b06a-mermaid.LICENSE.txt"
+      ],
+      "root": "50cc1da8cd39d7af1bb92cc01b6d42d550a1ccb40e48813edaecc4c171a83338",
+      "cli": "0.5.0",
+      "mode": "cdn"
+    }
+  },
   "up": {
     "title": "Ember Workbench",
     "url": "https://ember-workbench.dev/knowledge-base/"
