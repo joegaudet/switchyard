@@ -8,6 +8,7 @@ Switchyard statecharts in Ember. Importing the package wires in four things:
   actors, when the owner is destroyed.
 - **Test waiters.** `await settled()` waits for `@invoke` promises and `@after` timers. A long
   `@after` holds `settled()` for that long; give such machines a `manualClock()` in tests.
+  Each loaded adapter copy has its own timer waiter, with a unique name to prevent collisions.
 - **Template helpers.** `send`, `matches` and `can`.
 
 ```gts

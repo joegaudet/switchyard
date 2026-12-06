@@ -2,6 +2,7 @@
 // and @invoke promises are test waiters, so `await settled()` waits for them.
 import { tracked } from '@glimmer/tracking'
 import { registerDestructor } from '@ember/destroyable'
+import { guidFor } from '@ember/object/internals'
 import { buildWaiter, waitForPromise } from '@ember/test-waiters'
 import { isString } from '@sindresorhus/is'
 import { configure, type Clock, type Machine, type State } from '@switchyard-ts/core'
@@ -20,7 +21,8 @@ function version(machine: object): Version {
   return v
 }
 
-const waiter = buildWaiter('@switchyard-ts/ember:after')
+// Keep registrations distinct when multiple adapter copies share the waiter registry.
+const waiter = buildWaiter(`@switchyard-ts/ember:after:${guidFor({})}`)
 const tokens = new Map<unknown, unknown>()
 
 /** setTimeout with a test waiter per pending timer. A long `@after` holds `settled()` that long. */
