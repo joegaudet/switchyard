@@ -1,23 +1,22 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { render, waitUntil } from '@ember/test-helpers'
+import { render } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import { SwitchyardDebug } from '@switchyard-ts/ember/debug'
 import { OrderFlow } from 'test-app/machines'
+import { DebugHarness } from 'test-app/tests/harnesses'
 
 module('<SwitchyardDebug>', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('draws the live statechart and follows transitions', async function (assert) {
+  test('draws the live statechart and follows transitions', async function () {
     const order = new OrderFlow()
     await render(<template><SwitchyardDebug @machine={{order}} data-test-debug /></template>)
-    await waitUntil(() => document.querySelector('[data-test-debug] svg'))
+    const debug = new DebugHarness(ember())
 
-    const active = () =>
-      [...document.querySelectorAll('[data-test-debug] .sy-active')].map(el =>
-        el.getAttribute('data-state'),
-      )
-    assert.deepEqual(active(), ['pending'])
+    // The `should` retries until ELK draws the diagram.
+    await debug.active.should.eql(['pending'])
     order.ship()
-    assert.deepEqual(active(), ['shipped'])
+    await debug.active.should.eql(['shipped'])
   })
 })
