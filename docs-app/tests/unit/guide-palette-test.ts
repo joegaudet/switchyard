@@ -30,4 +30,12 @@ module('Unit | guide palette', function () {
       { id: 'states#final-states', title: 'Final states', page: 'States', text: '' },
     ])
   })
+
+  test('a heading that a page repeats gets a new anchor, as GitHub gives it', function (assert) {
+    const page = '<template><h1>Flags</h1><h2>Setup</h2><h2>Setup</h2><h3>Setup</h3></template>'
+    assert.deepEqual(
+      entriesOf('flags', page).map(entry => entry.id),
+      ['flags', 'flags#setup', 'flags#setup-1', 'flags#setup-2'],
+    )
+  })
 })

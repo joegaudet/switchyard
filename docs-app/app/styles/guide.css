@@ -27,6 +27,11 @@ html {
   border-bottom: 1px solid var(--pico-muted-border-color);
 }
 
+/* The header's backdrop-filter holds fixed children in its box: let the backdrop cover the page. */
+.guide-header:has(.scribe-palette-backdrop) {
+  backdrop-filter: none;
+}
+
 .guide-brand {
   display: flex;
   align-items: center;
