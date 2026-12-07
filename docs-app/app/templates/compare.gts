@@ -62,10 +62,10 @@ button = machine(this, new Submit(() =&gt; this.args.onSubmit()))</code></pre>
       <t.Row><t.Cell>Invoked and spawned actors, system, emit</t.Cell><t.Cell>✓</t.Cell><t.Cell>✓</t.Cell><t.Cell>xstate v4's subset</t.Cell></t.Row>
       <t.Row><t.Cell>Templates track it</t.Cell><t.Cell>✓, directly</t.Cell><t.Cell>by hand</t.Cell><t.Cell>✓, through a resource</t.Cell></t.Row>
       <t.Row><t.Cell>Stops with its owner</t.Cell><t.Cell>✓ <code>machine(this, …)</code></t.Cell><t.Cell>by hand</t.Cell><t.Cell>✓</t.Cell></t.Row>
-      <t.Row><t.Cell>Test waiters for timers and invokes</t.Cell><t.Cell>✓</t.Cell><t.Cell>by hand</t.Cell><t.Cell>—</t.Cell></t.Row>
+      <t.Row><t.Cell>Test waiters for timers and invokes</t.Cell><t.Cell>✓</t.Cell><t.Cell>by hand</t.Cell><t.Cell>No</t.Cell></t.Row>
       <t.Row><t.Cell>Diagrams from code</t.Cell><t.Cell>✓ Mermaid, DOT, SVG, live</t.Cell><t.Cell>Stately Studio</t.Cell><t.Cell>through xstate</t.Cell></t.Row>
-      <t.Row><t.Cell>Stately Inspector</t.Cell><t.Cell>✓ <code>connectInspector</code></t.Cell><t.Cell>✓</t.Cell><t.Cell>—</t.Cell></t.Row>
-      <t.Row><t.Cell>Model-based testing</t.Cell><t.Cell>✓ on harnessed</t.Cell><t.Cell><code>@xstate/graph</code></t.Cell><t.Cell>—</t.Cell></t.Row>
+      <t.Row><t.Cell>Stately Inspector</t.Cell><t.Cell>✓ <code>connectInspector</code></t.Cell><t.Cell>✓</t.Cell><t.Cell>No</t.Cell></t.Row>
+      <t.Row><t.Cell>Model-based testing</t.Cell><t.Cell>✓ on harnessed</t.Cell><t.Cell><code>@xstate/graph</code></t.Cell><t.Cell>No</t.Cell></t.Row>
       <t.Row><t.Cell>Last release (Nov 2026)</t.Cell><t.Cell>0.x</t.Cell><t.Cell>5.x, active</t.Cell><t.Cell>0.16.1, Feb 2023</t.Cell></t.Row>
     </t.Body>
   </Table>

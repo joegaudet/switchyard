@@ -28,7 +28,7 @@ import AuthDemo from 'docs-app/components/demos/auth-demo'
   <p>
     <code>can</code> knows which states the machine can enter from the current one, guards included.
     Use it to disable a control. A disabled control tells each user that the action is not
-    available, not only sighted users. Add text that says why.
+    available, also a user who cannot see the screen. Add text that says why.
   </p>
   <h2>Prefer <code>aria-busy</code> over a spinner alone</h2>
   <p>Mark the region that is loading with <code>aria-busy="true"</code> while an <code>@invoke</code> runs, as the demo does.</p>
