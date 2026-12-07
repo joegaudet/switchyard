@@ -10,7 +10,7 @@ import source from 'docs-app/machines/editor.ts?raw'
 export default class EditorDemo extends Component {
   format = machine(this, new Formatting())
 
-  // Toggle.On is a state of both bold and italic, so ask each region, not matches().
+  // Toggle.On is a state of both bold and italic. matches() cannot tell them apart, so ask each region.
   get bold() {
     return this.format.bold.isOn
   }

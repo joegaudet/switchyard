@@ -1,7 +1,7 @@
-/* The API reference (TypeDoc's default theme) in the marketing site's look: its palette, Inter,
-   Pico's background and text colours, and the sticky blurred nav with the logo. TypeDoc copies
-   this to api/assets/custom.css. */
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700;800&display=swap');
+/* The API reference (TypeDoc's default theme) in the marketing site's look: its palette,
+   Inter and JetBrains Mono, Pico's background and text colours, and the sticky blurred nav
+   with the logo. TypeDoc copies this to api/assets/custom.css. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600&display=swap');
 
 :root {
   --brand-indigo: #4f46e5;
@@ -38,6 +38,13 @@ body {
     'Helvetica Neue',
     Arial,
     sans-serif;
+}
+
+code,
+pre {
+  font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  /* JetBrains Mono joins => into one glyph. Code must show each character. */
+  font-variant-ligatures: none;
 }
 
 .tsd-page-toolbar {

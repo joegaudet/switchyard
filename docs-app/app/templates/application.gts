@@ -2,6 +2,7 @@ import { LinkTo } from '@ember/routing'
 import { pages } from 'docs-app/router'
 import WorkbenchFooter from 'docs-app/components/workbench-footer'
 import GuidePalette from 'docs-app/guide-palette'
+import pageTools from 'docs-app/page-tools'
 
 /** On phones the contents start collapsed, so the page isn't pushed below the fold. */
 const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)').matches
@@ -17,8 +18,8 @@ const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)'
     <nav aria-label="Site">
       <a href="../">Home</a>
       <LinkTo @route="demos">Demos</LinkTo>
-      <a href="../api/">API</a>
-      <a href="https://github.com/joegaudet/switchyard">GitHub</a>
+      <a class="wide-only" href="../api/">API</a>
+      <a class="wide-only" href="https://github.com/joegaudet/switchyard">GitHub</a>
     </nav>
   </header>
 
@@ -41,7 +42,7 @@ const WIDE = typeof matchMedia === 'function' && matchMedia('(min-width: 861px)'
       </nav>
     </details>
 
-    <main class="guide-main page">{{outlet}}</main>
+    <main class="guide-main page" {{pageTools}}>{{outlet}}</main>
   </div>
 
   <WorkbenchFooter />
