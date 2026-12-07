@@ -1,6 +1,7 @@
 import { module, test } from 'qunit'
 import { setupRenderingTest } from 'ember-qunit'
-import { click, render, settled } from '@ember/test-helpers'
+import { render, settled } from '@ember/test-helpers'
+import { ember } from '@harnessed-ts/ember'
 import Component from '@glimmer/component'
 import type Owner from '@ember/owner'
 import Service, { service } from '@ember/service'
@@ -9,6 +10,7 @@ import { on } from '@ember/modifier'
 import { can, machine, matches, send } from '@switchyard-ts/ember'
 import { machineResource } from '@switchyard-ts/ember/resource'
 import { Fetch, FetchState, Session, Timer } from 'test-app/machines'
+import { MachineViewHarness } from 'test-app/tests/harnesses'
 
 let lastFetch: Fetch | undefined
 
@@ -75,25 +77,27 @@ class LoginButton extends Component {
 module('@switchyard-ts/ember', function (hooks) {
   setupRenderingTest(hooks)
 
-  test('templates re-render on transitions, and settled() waits for @invoke', async function (assert) {
-    await render(<template><FetchView /></template>)
-    assert.dom('[data-test-state]').hasText('Idle')
-    assert.dom('[data-test-fetch]').isNotDisabled()
-    assert.dom('[data-test-load]').isNotDisabled()
+  const view = () => new MachineViewHarness(ember())
 
-    await click('[data-test-fetch]')
+  test('templates re-render on transitions, and settled() waits for @invoke', async function () {
+    await render(<template><div data-test-view><FetchView /></div></template>)
+    await view().state.should.equal('Idle')
+    await view().canFetch.should.be.true()
+    await view().canLoad.should.be.true()
 
-    assert.dom('[data-test-state]').hasText('Done')
-    assert.dom('[data-test-data]').hasText('loaded')
-    assert.dom('[data-test-fetch]').isDisabled()
+    await view().fetch()
+
+    await view().state.should.equal('Done')
+    await view().data.should.equal('loaded')
+    await view().canFetch.should.be.false()
     // refetch can still enter Loading; fetch can't
-    assert.dom('[data-test-load]').isNotDisabled()
+    await view().canLoad.should.be.true()
   })
 
-  test('settled() waits for @after timers', async function (assert) {
-    await render(<template><TimerView /></template>)
-    await click('[data-test-fetch]')
-    assert.dom('[data-test-state]').hasText('Timedout')
+  test('settled() waits for @after timers', async function () {
+    await render(<template><div data-test-view><TimerView /></div></template>)
+    await view().fetch()
+    await view().state.should.equal('Timedout')
   })
 
   test('destroying the owner stops the machine', async function (assert) {
@@ -105,23 +109,25 @@ module('@switchyard-ts/ember', function (hooks) {
     assert.strictEqual(lastFetch?.status, 'stopped')
   })
 
-  test('machineResource ties a machine to a template block', async function (assert) {
+  test('machineResource ties a machine to a template block', async function () {
     await render(<template>
-      {{#let (machineResource Fetch) as |m|}}
-        <p data-test-state>{{m.state.label}}</p>
-        <button type="button" data-test-fetch {{on "click" (send m "fetch")}}>Fetch</button>
-      {{/let}}
+      <div data-test-view>
+        {{#let (machineResource Fetch) as |m|}}
+          <p data-test-state>{{m.state.label}}</p>
+          <button type="button" data-test-fetch {{on "click" (send m "fetch")}}>Fetch</button>
+        {{/let}}
+      </div>
     </template>)
-    assert.dom('[data-test-state]').hasText('Idle')
-    await click('[data-test-fetch]')
-    assert.dom('[data-test-state]').hasText('Done')
+    await view().state.should.equal('Idle')
+    await view().fetch()
+    await view().state.should.equal('Done')
   })
 
-  test('a machine on a service is shared by every component that injects it', async function (assert) {
+  test('a machine on a service is shared by every component that injects it', async function () {
     this.owner.register('service:auth', AuthService)
-    await render(<template><Greeting /><LoginButton /></template>)
-    assert.dom('[data-test-greeting]').hasText('nobody')
-    await click('[data-test-login]')
-    assert.dom('[data-test-greeting]').hasText('ada')
+    await render(<template><div data-test-view><Greeting /><LoginButton /></div></template>)
+    await view().greeting.should.equal('nobody')
+    await view().login()
+    await view().greeting.should.equal('ada')
   })
 })
