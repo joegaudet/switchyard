@@ -1,6 +1,15 @@
 <!doctype html>
 <html lang="en">
   <head>
+    <script>
+      if (location.hostname === 'joegaudet.com')
+        location.replace(
+          'https://ember-workbench.dev/switchyard' +
+            location.pathname.slice(11) +
+            location.search +
+            location.hash,
+        )
+    </script>
     <meta charset="utf-8" />
     <title>Switchyard guide</title>
     <link rel="icon" href="./favicon.svg" type="image/svg+xml" />

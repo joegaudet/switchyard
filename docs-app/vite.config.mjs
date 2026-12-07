@@ -3,7 +3,7 @@ import { extensions, classicEmberSupport, ember } from '@embroider/vite'
 import { babel } from '@rollup/plugin-babel'
 
 export default defineConfig({
-  // Served from joegaudet.com/switchyard/guide/.
+  // Served from ember-workbench.dev/switchyard/guide/.
   base: '/switchyard/guide/',
   plugins: [classicEmberSupport(), ember(), babel({ babelHelpers: 'runtime', extensions })],
 })

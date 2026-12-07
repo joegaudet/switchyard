@@ -16,18 +16,18 @@ with `static strict = true`). A decorated method must not have the name of a mem
 
 ## Docs
 
-- [Guide](https://joegaudet.com/switchyard/guide/): a live example and live chart on every page
-- [Design a machine](https://joegaudet.com/switchyard/guide/#/design): `switchyard design new|check|build`
+- [Guide](https://ember-workbench.dev/switchyard/guide/): a live example and live chart on every page
+- [Design a machine](https://ember-workbench.dev/switchyard/guide/#/design): `switchyard design new|check|build`
   makes one interactive page from `machine.ts`, `design.ts` and `ui.html`. The page has a rendered
   UI, a live chart, live SCXML and each target. Its walkthroughs are also checks.
-- [API reference](https://joegaudet.com/switchyard/api/): every export of every package, from
+- [API reference](https://ember-workbench.dev/switchyard/api/): every export of every package, from
   the latest release
-- [llms-full.txt](https://joegaudet.com/switchyard/api/llms-full.txt): this file followed by the
+- [llms-full.txt](https://ember-workbench.dev/switchyard/api/llms-full.txt): this file followed by the
   whole API reference as Markdown
-- [api.json](https://joegaudet.com/switchyard/api/api.json): the API reference as TypeDoc's JSON
+- [api.json](https://ember-workbench.dev/switchyard/api/api.json): the API reference as TypeDoc's JSON
   model, for tools
 - [README](https://github.com/joegaudet/switchyard#readme)
-- [Plan and decisions](https://joegaudet.com/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html)
+- [Plan and decisions](https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html)
 
 ## Packages
 

@@ -4,7 +4,7 @@ import FetchDemo from 'docs-app/components/demos/fetch-demo'
   <h1>Getting started</h1>
   <p>
     Switchyard is a statechart library for Ember. A machine is a class. Its states are
-    <a href="https://joegaudet.com/real-enums/">real-enums</a> values, and its events are decorated
+    <a href="https://ember-workbench.dev/real-enums/">real-enums</a> values, and its events are decorated
     methods. Its context is ordinary <code>@tracked</code> fields. It runs on SCXML semantics, the
     same as xstate v5. It has everything that xstate has: hierarchy, parallel regions, history,
     guards, delays, invoked and spawned actors.
