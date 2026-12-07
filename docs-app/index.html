@@ -13,10 +13,11 @@
       name="description"
       content="The Switchyard guide: statecharts for Ember, written as classes, with a live example and live diagram on every page."
     />
-    <link
-      rel="stylesheet"
-      href="https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css"
-    />
+    <!-- Pico goes in a layer under Joinery's, so the Joinery parts of the demos keep their look. -->
+    <style>
+      @layer pico, joinery;
+      @import url('https://cdn.jsdelivr.net/npm/@picocss/pico@2.0.6/css/pico.min.css') layer(pico);
+    </style>
     <link
       rel="stylesheet"
       href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"

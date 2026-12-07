@@ -1,5 +1,6 @@
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
+import { Button, Progress } from '@ember-joinery/ember'
 import { can, machine, send } from '@switchyard-ts/ember'
 import { Example } from 'docs-app/components/example'
 import { Upload, Uploader } from 'docs-app/machines/uploads'
@@ -16,14 +17,14 @@ export default class UploadsDemo extends Component {
     <Example @title="An upload queue of spawned actors" @machine={{this.uploader}} @source={{source}}>
       <p>Queue: <span class="state">{{this.uploader.state.label}}</span> ·
         {{this.uploader.completed}}/{{this.uploader.files.length}} finished</p>
-      <button type="button" {{on "click" this.add}}>Add a file</button>
+      <Button type="button" {{on "click" this.add}}>Add a file</Button>
       <ul>
         {{#each this.uploader.files as |file|}}
           <li>
-            {{file.file}} <progress value={{file.progress}} max="100"></progress>
+            {{file.file}} <Progress @value={{file.progress}} aria-label={{file.file}} class="upload-progress" />
             <span class="state">{{file.state.label}}</span>
             {{#if (can file Upload.Cancelled)}}
-              <button type="button" class="secondary outline" {{on "click" (send file "cancel")}}>Cancel</button>
+              <Button type="button" @variant="outline" @size="sm" {{on "click" (send file "cancel")}}>Cancel</Button>
             {{/if}}
           </li>
         {{/each}}
