@@ -1,3 +1,4 @@
+import { Table } from '@ember-joinery/ember'
 import SearchDemo from 'docs-app/components/demos/search-demo'
 
 <template>
@@ -45,20 +46,26 @@ class Search extends Machine&lt;SearchState&gt; &lbrace;
     <li><code>await settled()</code> waits for the task, including plain promises it awaits.</li>
   </ul>
   <h2>Task modifiers as statecharts</h2>
-  <table>
-    <thead><tr><th>Modifier</th><th>In a statechart</th></tr></thead>
-    <tbody>
-      <tr><td><code>drop</code></td><td>The busy state does not handle the event, so the machine ignores a second request.</td></tr>
-      <tr><td><code>restartable</code></td><td>The event re-enters the busy state, which aborts the running work.</td></tr>
-      <tr><td><code>enqueue</code>, <code>keepLatest</code></td><td>Needs a queue in context. Keep the task and its modifier. Invoke it with <code>perform()</code>.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head>Modifier</t.Head><t.Head>In a statechart</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>drop</code></t.Cell><t.Cell>The busy state does not handle the event, so the machine ignores a second request.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>restartable</code></t.Cell><t.Cell>The event re-enters the busy state, which aborts the running work.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>enqueue</code>, <code>keepLatest</code></t.Cell><t.Cell>Needs a queue in context. Keep the task and its modifier. Invoke it with <code>perform()</code>.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <h2>Keep the task, or move to @invoke?</h2>
   <p>
     Keep a task when other code performs it, or when it uses <code>enqueue</code> or
     <code>keepLatest</code>. Also keep it when templates read <code>isRunning</code> and
     <code>last.value</code>. Move it into an <code>async</code> <code>@invoke</code> method when the
     machine is its only caller. The state already says whether it is running.
+  </p>
+  <h2>Search in this guide</h2>
+  <p>
+    The search box below is <a href="https://ember-workbench.dev/scribe/">Scribe</a>'s
+    <code>&lt;Search&gt;</code>. Each new key aborts the old request. That is the
+    <code>restartable</code> rule from the table above.
   </p>
   <SearchDemo />
 </template>
