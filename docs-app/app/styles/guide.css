@@ -5,9 +5,23 @@ html {
   scroll-padding-top: 5rem;
 }
 
+/* The two fonts and the type scale come from site.css (BRAND.md section 10). The guide headings: */
+.guide-main h1 {
+  font-size: clamp(2rem, 5vw, 2.8rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+
+.guide-main h2 {
+  font-size: 1.6rem;
+}
+
+.guide-main h3 {
+  font-size: 1.15rem;
+}
+
 /* Pico points --pico-color at the primary colour inside every <a>; links that should read as
    text take the text colour from their parent instead. */
-.guide-header,
 .guide-sidebar {
   --guide-fg: var(--pico-color);
 }
@@ -21,15 +35,16 @@ html {
   flex-wrap: wrap;
   justify-content: space-between;
   gap: 0.4rem 1rem;
-  padding: 0.7rem clamp(16px, 3vw, 2rem);
-  background: color-mix(in srgb, var(--pico-background-color) 85%, transparent);
-  backdrop-filter: blur(12px);
-  border-bottom: 1px solid var(--pico-muted-border-color);
+  /* The bar of the landing page: dark in both themes, 56px high (BRAND.md sections 2 and 12). */
+  min-height: 56px;
+  padding: 0 clamp(16px, 3vw, 2rem);
+  background: #0b0b14;
+  border-bottom: 1px solid rgb(255 255 255 / 0.12);
+  --guide-fg: #f8fafc;
 }
 
-/* The header's backdrop-filter holds fixed children in its box: let the backdrop cover the page. */
-.guide-header:has(.scribe-palette-backdrop) {
-  backdrop-filter: none;
+.guide-header :focus-visible {
+  outline-color: #f8fafc;
 }
 
 .guide-brand {
@@ -37,16 +52,21 @@ html {
   align-items: center;
   gap: 0.5rem;
   color: var(--guide-fg);
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
   text-decoration: none;
 }
 
 .guide-tag {
   padding: 0.05rem 0.5rem;
   border-radius: 999px;
-  background: color-mix(in srgb, var(--pico-primary) 14%, transparent);
-  color: var(--pico-primary);
+  background: rgb(129 140 248 / 0.16);
+  color: #a5b4fc;
   font-size: 0.75rem;
   font-weight: 700;
+  letter-spacing: 0;
 }
 
 .guide-header nav {
@@ -55,7 +75,8 @@ html {
 }
 
 .guide-header nav a {
-  color: var(--pico-muted-color);
+  color: #cbd5e1;
+  font-size: 15px;
   font-weight: 500;
   text-decoration: none;
 }
@@ -170,8 +191,45 @@ html {
   }
 }
 
+/* The text of a page is 46rem wide or less (BRAND.md section 12). */
 .page {
-  max-width: 52rem;
+  max-width: 46rem;
+}
+
+/* The link of a heading (page-tools.ts). The # is CSS, so the text of the heading stays the same. */
+.heading-anchor {
+  margin-left: 0.35em;
+  color: var(--pico-muted-color);
+  text-decoration: none;
+  opacity: 0;
+}
+
+.heading-anchor::after {
+  content: '#';
+}
+
+:is(h2, h3):hover > .heading-anchor,
+.heading-anchor:focus-visible {
+  opacity: 1;
+}
+
+/* The copy button of a code sample (page-tools.ts), with room for it at the end of each line. */
+pre:has(> button.copy) {
+  padding-right: 4.5rem;
+}
+
+pre > button.copy {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  width: auto;
+  margin: 0;
+  padding: 0.2rem 0.6rem;
+  border: 1px solid var(--code-line);
+  border-radius: 0.4rem;
+  background: var(--code-bg);
+  color: var(--code-fg);
+  font: 500 0.75rem/1.4 var(--font-sans);
 }
 .example-body {
   display: grid;
@@ -243,22 +301,29 @@ html {
 }
 
 /* Pico styles every button and kbd. The search button is a quiet outline button, at the right
-   of the header next to the site links. */
+   of the header next to the site links. It is on the dark bar in both themes. */
 .guide-header .guide-search {
   width: auto;
   margin: 0 0 0 auto;
   padding: 0.3rem 0.4rem 0.3rem 0.75rem;
   gap: 0.75rem;
-  border: 1px solid var(--pico-muted-border-color);
-  background: transparent;
+  border: 1px solid rgb(255 255 255 / 0.12);
+  background: rgb(255 255 255 / 0.08);
   box-shadow: none;
-  color: var(--pico-muted-color);
+  color: #e2e8f0;
+  font-family: var(--font-sans);
   font-size: 0.875rem;
 }
 
 .guide-header .guide-search:is(:hover, :focus, :focus-visible) {
-  background: transparent;
-  color: var(--pico-color);
+  background: rgb(255 255 255 / 0.14);
+  color: #f8fafc;
+}
+
+.guide-header .guide-search kbd {
+  border-color: rgb(255 255 255 / 0.16);
+  background: rgb(255 255 255 / 0.08);
+  color: #cbd5e1;
 }
 
 .guide-search-keys {
@@ -291,6 +356,18 @@ html {
 
   .guide-header nav {
     gap: 0.75rem;
+  }
+
+  .guide-header nav a {
+    font-size: 14px;
+  }
+}
+
+/* The bar keeps one row on a phone: the brand, the search and two links. */
+@media (max-width: 575px) {
+  .guide-tag,
+  .guide-header .wide-only {
+    display: none;
   }
 }
 
