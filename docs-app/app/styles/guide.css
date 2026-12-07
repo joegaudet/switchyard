@@ -209,3 +209,73 @@ html {
 .design-frame.is-part {
   height: 660px;
 }
+
+/* ---- the Scribe palette (guide-palette.gts) ---- */
+
+/* Joinery's tokens take Pico's colours, so the palette follows the light and dark guide. */
+:root {
+  --background: var(--pico-background-color);
+  --foreground: var(--pico-color);
+  --popover: var(--pico-background-color);
+  --popover-foreground: var(--pico-color);
+  --muted: var(--pico-card-sectioning-background-color);
+  --muted-foreground: var(--pico-muted-color);
+  --accent: color-mix(in srgb, var(--pico-primary) 14%, transparent);
+  --accent-foreground: var(--pico-color);
+  --primary: var(--pico-primary);
+  --border: var(--pico-muted-border-color);
+  --input: var(--pico-muted-border-color);
+  --ring: var(--pico-primary);
+}
+
+/* Pico styles every button and kbd. The search button is a quiet outline button, at the right
+   of the header next to the site links. */
+.guide-header .guide-search {
+  width: auto;
+  margin: 0 0 0 auto;
+  padding: 0.3rem 0.4rem 0.3rem 0.75rem;
+  gap: 0.75rem;
+  border: 1px solid var(--pico-muted-border-color);
+  background: transparent;
+  box-shadow: none;
+  color: var(--pico-muted-color);
+  font-size: 0.875rem;
+}
+
+.guide-header .guide-search:is(:hover, :focus, :focus-visible) {
+  background: transparent;
+  color: var(--pico-color);
+}
+
+.guide-search-keys {
+  display: inline-flex;
+  gap: 0.15rem;
+}
+
+.guide-search-keys kbd {
+  padding: 0.05rem 0.35rem;
+  background: var(--pico-code-background-color);
+  color: var(--pico-muted-color);
+  font-size: 0.75rem;
+}
+
+/* Pico draws each [role='group'] as a row of buttons. A palette group is a plain list. */
+.scribe-palette-list [role='group'] {
+  display: block;
+  width: auto;
+  margin: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* A phone has no keyboard shortcut to show. */
+@media (max-width: 860px) {
+  .guide-search-keys,
+  .guide-search-more {
+    display: none;
+  }
+
+  .guide-header nav {
+    gap: 0.75rem;
+  }
+}

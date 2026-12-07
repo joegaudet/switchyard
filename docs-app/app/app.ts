@@ -4,6 +4,9 @@ import Resolver from 'ember-resolver'
 import loadInitializers from 'ember-load-initializers'
 import config from 'docs-app/config/environment'
 import '@switchyard-ts/ember'
+// The palette is a Joinery component: it needs the Joinery tokens and styles.
+import '@ember-joinery/ember/tokens.css'
+import '@ember-joinery/ember/joinery.css'
 import './styles/workbench-footer.css'
 import './styles/guide.css'
 
