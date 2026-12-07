@@ -47,7 +47,7 @@ exports are documented.
 
 The plan is a skillsaw page in `docs/prd/`, with the knowledge base `docs/index.html` (see "Plans
 and decisions" in CLAUDE.md). `pages.yml` writes them as one bundle into `docs/` of the site, with
-`skillsaw publish tree`. The knowledge base is at https://joegaudet.com/switchyard/docs/index.html,
+`skillsaw publish tree`. The knowledge base is at https://ember-workbench.dev/switchyard/docs/index.html,
 and an old page address opens the page in its viewer.
 
 To preview, assembled the way Pages deploys it:

@@ -20,7 +20,7 @@ topology(uploader)                 // the live tree of spawned and invoked machi
     light up, and each transition flashes when the machine takes it. Outside Ember, it is the
     <code>&lt;switchyard-diagram&gt;</code> element from <code>@switchyard-ts/graph/viewer</code>.
     Try it in the
-    <a href="https://joegaudet.com/switchyard/stories/#/story/Switchyard/Debug">Debug story</a>.
+    <a href="https://ember-workbench.dev/switchyard/stories/#/story/Switchyard/Debug">Debug story</a>.
   </p>
   <h2>From the command line, or at build time</h2>
   <pre><code class="language-bash">npx switchyard diagram app/machines/fetch.ts --legacy                 # Mermaid

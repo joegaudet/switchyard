@@ -2,7 +2,7 @@
   <h1>Testing</h1>
   <h2>Harnesses</h2>
   <p>
-    Tests drive the UI through a <a href="https://joegaudet.com/harnessed/">harnessed</a> harness
+    Tests drive the UI through a <a href="https://ember-workbench.dev/harnessed/">harnessed</a> harness
     and check it with <code>@harnessed-ts/should</code>. Import
     <code>@harnessed-ts/should/register</code> once, in the test setup file.
   </p>
@@ -40,7 +40,7 @@ console.log(String(cov.report())) // states 4/5, transitions 5/7, and which</cod
   <p>
     The machine already says what the UI must do. <code>@switchyard-ts/harnessed</code> walks its
     paths and turns each path into a test. The test drives the real UI through a
-    <a href="https://joegaudet.com/harnessed/">harnessed</a> harness, and checks the screen after
+    <a href="https://ember-workbench.dev/harnessed/">harnessed</a> harness, and checks the screen after
     each step. If you add a state, tests that reach it appear. If you break a button, the path
     through it fails.
   </p>
