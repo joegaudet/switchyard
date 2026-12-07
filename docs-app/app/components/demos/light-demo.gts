@@ -1,5 +1,6 @@
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
+import { Button } from '@ember-joinery/ember'
 import { machine, matches, send } from '@switchyard-ts/ember'
 import { Example } from 'docs-app/components/example'
 import { Crossing, Light, TrafficLight } from 'docs-app/machines/light'
@@ -14,7 +15,7 @@ export default class LightDemo extends Component {
         {{#if (matches this.light Light.Red)}}
           · crossing: <span class="state">{{if (matches this.light Crossing.Walk) "Walk" "Wait"}}</span>
         {{/if}}</p>
-      <button type="button" class="secondary" {{on "click" (send this.light "powerCut")}}>Power cut</button>
+      <Button type="button" @variant="secondary" {{on "click" (send this.light "powerCut")}}>Power cut</Button>
       {{#if (matches this.light Light.Off)}}<p><small>Off is a final state: the machine is done, and stops.</small></p>{{/if}}
     </Example>
   </template>

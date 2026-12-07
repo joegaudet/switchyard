@@ -1,5 +1,6 @@
 import Component from '@glimmer/component'
 import { on } from '@ember/modifier'
+import { Button, Toggle } from '@ember-joinery/ember'
 import { htmlSafe } from '@ember/template'
 import { machine, send } from '@switchyard-ts/ember'
 import { Example } from 'docs-app/components/example'
@@ -25,11 +26,11 @@ export default class EditorDemo extends Component {
 
   <template>
     <Example @title="Three regions, one machine" @machine={{this.format}} @source={{source}}>
-      <button type="button" aria-pressed={{if this.bold "true" "false"}} {{on "click" (send this.format "toggleBold")}}>Bold</button>
-      <button type="button" aria-pressed={{if this.italic "true" "false"}} {{on "click" (send this.format "toggleItalic")}}>Italic</button>
-      <button type="button" class="secondary" {{on "click" (send this.format "alignLeft")}}>Left</button>
-      <button type="button" class="secondary" {{on "click" (send this.format "alignCenter")}}>Center</button>
-      <button type="button" class="secondary" {{on "click" (send this.format "alignRight")}}>Right</button>
+      <Toggle @variant="outline" @pressed={{this.bold}} @onPressedChange={{send this.format "toggleBold"}}>Bold</Toggle>
+      <Toggle @variant="outline" @pressed={{this.italic}} @onPressedChange={{send this.format "toggleItalic"}}>Italic</Toggle>
+      <Button type="button" @variant="secondary" {{on "click" (send this.format "alignLeft")}}>Left</Button>
+      <Button type="button" @variant="secondary" {{on "click" (send this.format "alignCenter")}}>Center</Button>
+      <Button type="button" @variant="secondary" {{on "click" (send this.format "alignRight")}}>Right</Button>
       <p style={{this.style}}>The quick brown fox jumps over the lazy dog.</p>
       <p><small>bold <span class="state">{{this.format.bold.value}}</span> ·
         italic <span class="state">{{this.format.italic.value}}</span> ·

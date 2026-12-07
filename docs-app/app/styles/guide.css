@@ -188,6 +188,15 @@ html {
 .example-demo button {
   margin: 0 0.5rem 0.5rem 0;
 }
+.demo-check {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+.demo-check button {
+  margin: 0;
+}
 .state {
   font-family: var(--pico-font-family-monospace);
   font-size: 0.9em;
@@ -283,4 +292,28 @@ html {
   .guide-header nav {
     gap: 0.75rem;
   }
+}
+
+/* Joinery's Progress fills its box; in an upload row it is a short bar beside the name. */
+.upload-progress {
+  display: inline-block;
+  width: 8rem;
+  vertical-align: middle;
+}
+
+/* Joinery's Table keeps each cell on one line, as for data. The guide's tables hold prose. */
+.guide-main .jn-table-head,
+.guide-main .jn-table-cell {
+  white-space: normal;
+  vertical-align: top;
+}
+
+/* Pico draws its own search icon and list marks; Scribe's Joinery parts bring their own. */
+.search-demo input[type='search'] {
+  background-image: none;
+}
+.search-demo ul,
+.search-demo li {
+  list-style: none;
+  padding-left: 0;
 }

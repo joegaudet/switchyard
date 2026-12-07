@@ -1,25 +1,25 @@
-import Component from '@glimmer/component'
-import { on } from '@ember/modifier'
-import { can, machine, send } from '@switchyard-ts/ember'
-import { Example } from 'docs-app/components/example'
-import { Search, SearchState } from 'docs-app/machines/search'
-import source from 'docs-app/machines/search.ts?raw'
+// The guide's search box is Scribe's <Search>, on Joinery parts. Scribe is a docs-app
+// devDependency only: Scribe depends on Switchyard, so no Switchyard package can depend on it.
+import { Search } from '@scribe-ts/ember'
+import { people, scribe } from 'docs-app/search/people'
+import source from 'docs-app/search/people.ts?raw'
 
-const not = (v: boolean) => !v
-
-export default class SearchDemo extends Component {
-  search = machine(this, new Search())
-
-  type = (e: Event) => this.search.type((e.target as HTMLInputElement).value)
-
-  <template>
-    <Example @title="Search, with a restartable task" @machine={{this.search}} @source={{source}}>
-      <label>Search people <input type="search" value={{this.search.query}} {{on "input" this.type}} /></label>
-      <p>State: <span class="state">{{this.search.state.label}}</span>
-        · tasks performed: {{this.search.lookup.performCount}}</p>
-      <ul>{{#each this.search.results as |name|}}<li>{{name}}</li>{{/each}}</ul>
-      <button type="button" class="secondary" disabled={{not (can this.search SearchState.Idle)}} {{on "click" (send this.search "cancel")}}>Cancel</button>
-      <p><small>Type <code>error</code> to see <code>onError</code>.</small></p>
-    </Example>
-  </template>
-}
+<template>
+  <article class="example">
+    <header><strong>Search people, with Scribe</strong> <small>live</small></header>
+    <div class="example-demo">
+      <Search @provider={{scribe.people}} @index={{people}} class="search-demo" as |s|>
+        <s.Input placeholder="Search people" aria-label="Search people" />
+        <s.Error />
+        <s.Empty />
+        <s.Results as |hit|>
+          <s.Hit><s.Highlight @hit={{hit}} @field="name" /> · {{hit.document.field}}</s.Hit>
+        </s.Results>
+      </Search>
+    </div>
+    <details>
+      <summary>Source</summary>
+      <pre><code class="language-typescript">{{source}}</code></pre>
+    </details>
+  </article>
+</template>

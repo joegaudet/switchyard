@@ -1,3 +1,5 @@
+import { Table } from '@ember-joinery/ember'
+
 <template>
   <h1>Compared</h1>
   <p>
@@ -49,24 +51,24 @@ button = machine(this, new Submit(() =&gt; this.args.onSubmit()))</code></pre>
     <a href="#/ember-concurrency">With ember-concurrency</a>.
   </p>
   <h2>Side by side</h2>
-  <table class="matrix">
-    <thead><tr><th></th><th>Switchyard</th><th>xstate v5</th><th>ember-statecharts</th></tr></thead>
-    <tbody>
-      <tr><td>A machine is</td><td>a class with decorators</td><td>a config object</td><td>an xstate v4 config object</td></tr>
-      <tr><td>States are</td><td>real-enums values</td><td>strings</td><td>strings</td></tr>
-      <tr><td>Events are</td><td>typed methods</td><td><code>send(&lbrace; type &rbrace;)</code></td><td><code>send('TYPE')</code></td></tr>
-      <tr><td>Context is</td><td><code>@tracked</code> fields</td><td>immutable, with <code>assign</code></td><td>immutable, with <code>assign</code></td></tr>
-      <tr><td>Hierarchy, parallel, history, guards, delays</td><td>✓</td><td>✓</td><td>✓ (xstate v4)</td></tr>
-      <tr><td>Invoked and spawned actors, system, emit</td><td>✓</td><td>✓</td><td>xstate v4's subset</td></tr>
-      <tr><td>Templates track it</td><td>✓, directly</td><td>by hand</td><td>✓, through a resource</td></tr>
-      <tr><td>Stops with its owner</td><td>✓ <code>machine(this, …)</code></td><td>by hand</td><td>✓</td></tr>
-      <tr><td>Test waiters for timers and invokes</td><td>✓</td><td>by hand</td><td>—</td></tr>
-      <tr><td>Diagrams from code</td><td>✓ Mermaid, DOT, SVG, live</td><td>Stately Studio</td><td>through xstate</td></tr>
-      <tr><td>Stately Inspector</td><td>✓ <code>connectInspector</code></td><td>✓</td><td>—</td></tr>
-      <tr><td>Model-based testing</td><td>✓ on harnessed</td><td><code>@xstate/graph</code></td><td>—</td></tr>
-      <tr><td>Last release (Nov 2026)</td><td>0.x</td><td>5.x, active</td><td>0.16.1, Feb 2023</td></tr>
-    </tbody>
-  </table>
+  <Table class="matrix" as |t|>
+    <t.Header><t.Row><t.Head></t.Head><t.Head>Switchyard</t.Head><t.Head>xstate v5</t.Head><t.Head>ember-statecharts</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell>A machine is</t.Cell><t.Cell>a class with decorators</t.Cell><t.Cell>a config object</t.Cell><t.Cell>an xstate v4 config object</t.Cell></t.Row>
+      <t.Row><t.Cell>States are</t.Cell><t.Cell>real-enums values</t.Cell><t.Cell>strings</t.Cell><t.Cell>strings</t.Cell></t.Row>
+      <t.Row><t.Cell>Events are</t.Cell><t.Cell>typed methods</t.Cell><t.Cell><code>send(&lbrace; type &rbrace;)</code></t.Cell><t.Cell><code>send('TYPE')</code></t.Cell></t.Row>
+      <t.Row><t.Cell>Context is</t.Cell><t.Cell><code>@tracked</code> fields</t.Cell><t.Cell>immutable, with <code>assign</code></t.Cell><t.Cell>immutable, with <code>assign</code></t.Cell></t.Row>
+      <t.Row><t.Cell>Hierarchy, parallel, history, guards, delays</t.Cell><t.Cell>✓</t.Cell><t.Cell>✓</t.Cell><t.Cell>✓ (xstate v4)</t.Cell></t.Row>
+      <t.Row><t.Cell>Invoked and spawned actors, system, emit</t.Cell><t.Cell>✓</t.Cell><t.Cell>✓</t.Cell><t.Cell>xstate v4's subset</t.Cell></t.Row>
+      <t.Row><t.Cell>Templates track it</t.Cell><t.Cell>✓, directly</t.Cell><t.Cell>by hand</t.Cell><t.Cell>✓, through a resource</t.Cell></t.Row>
+      <t.Row><t.Cell>Stops with its owner</t.Cell><t.Cell>✓ <code>machine(this, …)</code></t.Cell><t.Cell>by hand</t.Cell><t.Cell>✓</t.Cell></t.Row>
+      <t.Row><t.Cell>Test waiters for timers and invokes</t.Cell><t.Cell>✓</t.Cell><t.Cell>by hand</t.Cell><t.Cell>—</t.Cell></t.Row>
+      <t.Row><t.Cell>Diagrams from code</t.Cell><t.Cell>✓ Mermaid, DOT, SVG, live</t.Cell><t.Cell>Stately Studio</t.Cell><t.Cell>through xstate</t.Cell></t.Row>
+      <t.Row><t.Cell>Stately Inspector</t.Cell><t.Cell>✓ <code>connectInspector</code></t.Cell><t.Cell>✓</t.Cell><t.Cell>—</t.Cell></t.Row>
+      <t.Row><t.Cell>Model-based testing</t.Cell><t.Cell>✓ on harnessed</t.Cell><t.Cell><code>@xstate/graph</code></t.Cell><t.Cell>—</t.Cell></t.Row>
+      <t.Row><t.Cell>Last release (Nov 2026)</t.Cell><t.Cell>0.x</t.Cell><t.Cell>5.x, active</t.Cell><t.Cell>0.16.1, Feb 2023</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <p>
     If your team already uses xstate configs, or shares machines with a React codebase, xstate is
     the better fit. Switchyard can export to xstate and import from it. Switchyard is for machines

@@ -1,3 +1,5 @@
+import { Table } from '@ember-joinery/ember'
+
 <template>
   <h1>Design a machine</h1>
   <p>
@@ -46,18 +48,18 @@ npx switchyard-skills   # writes the skills and the state machine rule into .cla
     <code>@switchyard-ts/interop</code> generates the code from the class. No person writes it a
     second time.
   </p>
-  <table>
-    <thead><tr><th>Tab</th><th>Function</th><th>Use</th></tr></thead>
-    <tbody>
-      <tr><td>Class</td><td>the source</td><td>The Switchyard model. Its JSDoc is the notes and the reasons.</td></tr>
-      <tr><td>XML (SCXML)</td><td><code>toScxml</code>, <code>fromScxml</code></td><td>The W3C format, for other tools and for a review.</td></tr>
-      <tr><td>xstate</td><td><code>toXState</code></td><td>xstate v5 JSON, for Stately Studio.</td></tr>
-      <tr><td>Mermaid</td><td><code>toMermaid</code></td><td>A diagram for a README or a pull request.</td></tr>
-      <tr><td>Drizzle</td><td><code>toDrizzle</code></td><td>A table with one state column for each region.</td></tr>
-      <tr><td>Prisma</td><td><code>toPrisma</code></td><td>A model with one state column for each region.</td></tr>
-      <tr><td>Server</td><td><code>toRowCodec</code></td><td><code>toRow</code> and <code>fromRow</code>: the row functions for the server.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head>Tab</t.Head><t.Head>Function</t.Head><t.Head>Use</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell>Class</t.Cell><t.Cell>the source</t.Cell><t.Cell>The Switchyard model. Its JSDoc is the notes and the reasons.</t.Cell></t.Row>
+      <t.Row><t.Cell>XML (SCXML)</t.Cell><t.Cell><code>toScxml</code>, <code>fromScxml</code></t.Cell><t.Cell>The W3C format, for other tools and for a review.</t.Cell></t.Row>
+      <t.Row><t.Cell>xstate</t.Cell><t.Cell><code>toXState</code></t.Cell><t.Cell>xstate v5 JSON, for Stately Studio.</t.Cell></t.Row>
+      <t.Row><t.Cell>Mermaid</t.Cell><t.Cell><code>toMermaid</code></t.Cell><t.Cell>A diagram for a README or a pull request.</t.Cell></t.Row>
+      <t.Row><t.Cell>Drizzle</t.Cell><t.Cell><code>toDrizzle</code></t.Cell><t.Cell>A table with one state column for each region.</t.Cell></t.Row>
+      <t.Row><t.Cell>Prisma</t.Cell><t.Cell><code>toPrisma</code></t.Cell><t.Cell>A model with one state column for each region.</t.Cell></t.Row>
+      <t.Row><t.Cell>Server</t.Cell><t.Cell><code>toRowCodec</code></t.Cell><t.Cell><code>toRow</code> and <code>fromRow</code>: the row functions for the server.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <iframe class="design-frame is-part" src="./designs/order.html#tab=drizzle&amp;embed=machine" title="The order machine as a Drizzle table" loading="lazy"></iframe>
   <p>
     On the server, the same class makes each change. Load the row. Restore the machine. Send the
@@ -86,14 +88,14 @@ await db.transaction(async tx =&gt; &lbrace;
   <iframe class="design-frame" src="./designs/text-editor.html" title="Text editor machine design" loading="lazy"></iframe>
 
   <h2>The three files</h2>
-  <table>
-    <thead><tr><th>File</th><th>What it is</th></tr></thead>
-    <tbody>
-      <tr><td><code>machine.ts</code></td><td>The model. The JSDoc of a state is its note. The JSDoc of an event is the reason of its transitions.</td></tr>
-      <tr><td><code>design.ts</code></td><td><code>defineDesign(&lbrace;...&rbrace;)</code>: the events for the console, the actions, the inputs and the walkthroughs.</td></tr>
-      <tr><td><code>ui.html</code></td><td>The rendered UI. <code>data-send</code> sends an event. <code>data-when</code> shows a part in a state.</td></tr>
-    </tbody>
-  </table>
+  <Table as |t|>
+    <t.Header><t.Row><t.Head>File</t.Head><t.Head>What it is</t.Head></t.Row></t.Header>
+    <t.Body>
+      <t.Row><t.Cell><code>machine.ts</code></t.Cell><t.Cell>The model. The JSDoc of a state is its note. The JSDoc of an event is the reason of its transitions.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>design.ts</code></t.Cell><t.Cell><code>defineDesign(&lbrace;...&rbrace;)</code>: the events for the console, the actions, the inputs and the walkthroughs.</t.Cell></t.Row>
+      <t.Row><t.Cell><code>ui.html</code></t.Cell><t.Cell>The rendered UI. <code>data-send</code> sends an event. <code>data-when</code> shows a part in a state.</t.Cell></t.Row>
+    </t.Body>
+  </Table>
   <pre><code class="language-bash">npx switchyard design new docs/machines/checkout --title "Checkout machine" --class CheckoutMachine --owner "Web team"
 npx switchyard design check docs/machines/checkout   # the type check, the words, the walkthroughs
 npx switchyard design build docs/machines/checkout   # writes machine.html</code></pre>

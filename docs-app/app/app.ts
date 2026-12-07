@@ -10,6 +10,12 @@ import '@ember-joinery/ember/joinery.css'
 import './styles/workbench-footer.css'
 import './styles/guide.css'
 
+// Joinery's dark tokens hang on a `.dark` class; Pico follows the OS scheme, so follow it too.
+const dark = window.matchMedia('(prefers-color-scheme: dark)')
+const syncDark = () => document.documentElement.classList.toggle('dark', dark.matches)
+syncDark()
+dark.addEventListener('change', syncDark)
+
 export default class App extends Application {
   modulePrefix = config.modulePrefix
   podModulePrefix = config.podModulePrefix
