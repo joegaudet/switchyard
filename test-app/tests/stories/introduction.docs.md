@@ -13,4 +13,4 @@ the buttons to move the order machine from `pending` to `shipped` and then to `d
 - **Debug**: `<SwitchyardDebug>`, the live statechart of a machine. It is a tool for
   development.
 
-The [guide](https://joegaudet.com/switchyard/guide/) shows how to install and use each package.
+The [guide](https://ember-workbench.dev/switchyard/guide/) shows how to install and use each package.

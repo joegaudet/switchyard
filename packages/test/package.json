@@ -15,7 +15,7 @@
     "url": "git+https://github.com/joegaudet/switchyard.git",
     "directory": "packages/test"
   },
-  "homepage": "https://joegaudet.com/switchyard/",
+  "homepage": "https://ember-workbench.dev/switchyard/",
   "bugs": "https://github.com/joegaudet/switchyard/issues",
   "type": "module",
   "types": "./dist/index.d.ts",

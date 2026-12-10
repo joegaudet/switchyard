@@ -36,4 +36,4 @@ class Search extends Machine<SearchState> {
 ember-concurrency's async-arrow tasks need its Babel transform,
 `'ember-concurrency/async-arrow-task-transform'`, in your app's Babel plugins.
 
-Guide: https://joegaudet.com/switchyard/guide/#/ember-concurrency
+Guide: https://ember-workbench.dev/switchyard/guide/#/ember-concurrency

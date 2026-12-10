@@ -281,7 +281,7 @@ function scxml(
     lines.push(`${pad(n)}</${tag}>`)
   }
   const r = g.root
-  const head = `<scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sy="https://joegaudet.com/switchyard" sy:descriptors="exact" version="1.0" name="${esc(g.name)}"`
+  const head = `<scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sy="https://ember-workbench.dev/switchyard" sy:descriptors="exact" version="1.0" name="${esc(g.name)}"`
   lines.push(
     '<?xml version="1.0" encoding="UTF-8"?>',
     comment(`${title}. Written by switchyard design from ${g.name}.`),

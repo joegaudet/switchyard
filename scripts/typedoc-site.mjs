@@ -1,4 +1,4 @@
-// TypeDoc plugin for the API reference at joegaudet.com/switchyard/api/:
+// TypeDoc plugin for the API reference at ember-workbench.dev/switchyard/api/:
 //
 // - Each page gets the marketing site's link-preview card and JSON-LD, which TypeDoc has no
 //   option for (it writes the canonical link and sitemap itself, from hostedBaseUrl).
@@ -7,7 +7,7 @@
 //   comments also hold links TypeDoc can't resolve.
 import { Converter, JSX, ReflectionKind } from 'typedoc'
 
-const SITE = 'https://joegaudet.com/switchyard/'
+const SITE = 'https://ember-workbench.dev/switchyard/'
 const CARD = `${SITE}social-card.png`
 
 const fromStdLib = reflection =>

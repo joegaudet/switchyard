@@ -33,7 +33,7 @@ links) and these sections:
 
 `reference/bindings.md` is the contract for the three files. `reference/interview.md` is the
 interview. Two full examples are in the Switchyard repo, in `docs-app/designs/`, and run in the
-guide: <https://joegaudet.com/switchyard/guide/#/design>.
+guide: <https://ember-workbench.dev/switchyard/guide/#/design>.
 
 ## Before you start
 

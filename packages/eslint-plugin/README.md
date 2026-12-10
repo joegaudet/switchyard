@@ -11,4 +11,4 @@ export default [switchyard.configs.recommended]
 exists). Each reads one file's
 syntax: enums and machines declared in other files are not cross-checked.
 
-Guide: **https://joegaudet.com/switchyard/guide/** · MIT
+Guide: **https://ember-workbench.dev/switchyard/guide/** · MIT
