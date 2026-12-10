@@ -1,5 +1,11 @@
 # @switchyard-ts/eslint-plugin
 
+## 0.8.1
+
+### Patch Changes
+
+- bd62832: The homepage and the docs links are now on https://ember-workbench.dev/.
+
 ## 0.8.0
 
 No changes in this release.
