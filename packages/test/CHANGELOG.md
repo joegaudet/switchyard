@@ -1,5 +1,14 @@
 # @switchyard-ts/test
 
+## 0.8.1
+
+### Patch Changes
+
+- bd62832: The homepage and the docs links are now on https://ember-workbench.dev/.
+- Updated dependencies [bd62832]
+  - @switchyard-ts/core@0.8.1
+  - @switchyard-ts/graph@0.8.1
+
 ## 0.8.0
 
 ### Patch Changes
