@@ -12,7 +12,7 @@ import type {
 } from '@switchyard-ts/core'
 
 const SCXML_NS = 'http://www.w3.org/2005/07/scxml'
-const SY_NS = 'https://joegaudet.com/switchyard'
+const SY_NS = 'https://ember-workbench.dev/switchyard'
 
 type MachineClass = (abstract new (...args: never[]) => unknown) & { toConfig(): MachineConfig }
 

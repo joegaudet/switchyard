@@ -2,7 +2,7 @@
 
 <img src="docs/logo.svg" width="64" height="64" alt="" align="right" />
 
-Statecharts for Ember, written as classes. States are [real-enums](https://joegaudet.com/real-enums/),
+Statecharts for Ember, written as classes. States are [real-enums](https://ember-workbench.dev/real-enums/),
 transitions are decorated methods, and context is `@tracked` fields. You get the full xstate v5
 feature set (hierarchy, parallel regions, history, guards, delays, invoked and spawned actors)
 on SCXML semantics, without config objects or hooks.
@@ -22,12 +22,12 @@ class Fetch extends Machine<FetchState> {
 ```
 
 > **Status: 0.x, ahead of 1.0.** Every phase of
-> [the plan](https://joegaudet.com/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html) is
+> [the plan](https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html) is
 > built and tested. [PARITY.md](PARITY.md) maps xstate v5's features to Switchyard's, with
 > the tests that prove each one. Nothing is published to npm yet; see "Releasing" in
 > CONTRIBUTING.
 
-Site and guide, with a live example on every page: **https://joegaudet.com/switchyard/**
+Site and guide, with a live example on every page: **https://ember-workbench.dev/switchyard/**
 
 | Package                                                          | For                                                               |
 | ---------------------------------------------------------------- | ----------------------------------------------------------------- |
@@ -44,7 +44,7 @@ Site and guide, with a live example on every page: **https://joegaudet.com/switc
 | [`@switchyard-ts/skills`](packages/skills)                       | The authoring and design skills for coding agents                 |
 
 Contributing: [CONTRIBUTING.md](CONTRIBUTING.md). The plan and each design decision are in the
-[knowledge base](https://joegaudet.com/switchyard/docs/index.html).
+[knowledge base](https://ember-workbench.dev/switchyard/docs/index.html).
 
 ## License
 

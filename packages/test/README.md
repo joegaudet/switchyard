@@ -4,4 +4,4 @@ Testing Switchyard machines: `shortestPaths` / `simplePaths` for model-based tes
 of states and transitions, `toBeIn` (vitest/jest) and `assert.machineIn` (QUnit), and
 `useManualClock` for `@after`.
 
-Guide: **https://joegaudet.com/switchyard/guide/#/testing** · MIT
+Guide: **https://ember-workbench.dev/switchyard/guide/#/testing** · MIT

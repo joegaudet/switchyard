@@ -4,4 +4,4 @@ Draw Switchyard machines: `toGraph()`, then Mermaid (`toMermaid`), Graphviz (`to
 out by ELK (`toSvg`); the interface view (`describeInterface`) and the live actor tree
 (`topology`). `@switchyard-ts/graph/viewer` is `<switchyard-diagram>`, a live, highlighting chart.
 
-Guide: **https://joegaudet.com/switchyard/guide/#/diagrams** · MIT
+Guide: **https://ember-workbench.dev/switchyard/guide/#/diagrams** · MIT

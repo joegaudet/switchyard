@@ -128,7 +128,7 @@ export function brandMarkup(l: Livery | undefined, switchyardLogo: string): stri
     `${svg ? `<span class="brand-mark">${svg}</span>` : ''}${name ? `<span class="brand-name">${esc(name)}</span>` : ''}`
   if (l && (l.name || mark))
     return `<span class="brand">${markup(mark?.markup ?? '', l.name ?? '')}</span>`
-  return `<a class="brand" href="https://joegaudet.com/switchyard/">${markup(switchyardLogo, 'switchyard')}</a>`
+  return `<a class="brand" href="https://ember-workbench.dev/switchyard/">${markup(switchyardLogo, 'switchyard')}</a>`
 }
 
 /** The colours of one theme: the accent, the accent for text and the soft accent for chips. */

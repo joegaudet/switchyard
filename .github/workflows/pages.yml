@@ -75,7 +75,7 @@ jobs:
       - run: |
           cp -R docs/site _site
           cp -R docs/api _site/api
-          # The skillsaw knowledge base (the plan) as one bundle at joegaudet.com/switchyard/docs/:
+          # The skillsaw knowledge base (the plan) as one bundle at ember-workbench.dev/switchyard/docs/:
           # the viewer, each page at its old address and the Markdown map for agents.
           npx -y @skillsaw/cli@0.6 publish tree --assets files --out _site/docs
       - uses: actions/upload-pages-artifact@v5

@@ -94,7 +94,7 @@ describe('toScxml', () => {
   it('writes the W3C vocabulary', () => {
     expect(toScxml(cases[2]![1], 'doc')).toMatchInlineSnapshot(`
       "<?xml version="1.0" encoding="UTF-8"?>
-      <scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sy="https://joegaudet.com/switchyard" sy:descriptors="exact" version="1.0" name="doc" initial="doc">
+      <scxml xmlns="http://www.w3.org/2005/07/scxml" xmlns:sy="https://ember-workbench.dev/switchyard" sy:descriptors="exact" version="1.0" name="doc" initial="doc">
         <state id="doc" initial="doc.text">
           <transition event="leave" target="away" type="internal"/>
           <history id="doc.h" type="deep">
