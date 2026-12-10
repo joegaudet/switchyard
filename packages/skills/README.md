@@ -16,4 +16,4 @@ It writes these files into `.claude/`:
 
 Run the command again after an upgrade to get the new text. `--dry-run` lists what it writes.
 
-Guide: **https://joegaudet.com/switchyard/guide/#/design** · MIT
+Guide: **https://ember-workbench.dev/switchyard/guide/#/design** · MIT

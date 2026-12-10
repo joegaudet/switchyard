@@ -391,7 +391,7 @@ describe('design build with a skillsaw livery', () => {
     // The design is a repo of its own, so the search stops before the livery of this repo.
     mkdirSync(join(tmp, '.git'))
     const { html } = await buildDesign(dir, { typecheck: false })
-    expect(brand(html)).toContain('href="https://joegaudet.com/switchyard/"')
+    expect(brand(html)).toContain('href="https://ember-workbench.dev/switchyard/"')
     expect(brand(html)).toContain('<span class="brand-name">switchyard</span>')
     expect(brand(html)).not.toContain('brand-tag')
     expect(html).not.toContain('id="sd-livery"')

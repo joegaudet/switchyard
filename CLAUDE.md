@@ -12,7 +12,7 @@ prototype shows one is wrong, say so and record the change in the plan.
 
 The plan is a skillsaw PRD page: `docs/prd/2026-11-21-switchyard-plan/index.html`. The HTML is
 the source. `docs/index.html` is the knowledge base of the skillsaw pages, on the site at
-https://joegaudet.com/switchyard/docs/index.html. Do not write a new plan or ADR in Markdown.
+https://ember-workbench.dev/switchyard/docs/index.html. Do not write a new plan or ADR in Markdown.
 
 - A new plan: `npx @skillsaw/cli prd new <slug> --title "<Title>" --owner "<Owner>"`. A new
   decision: `npx @skillsaw/cli adr new <slug> --title "<Decision>" --owner "<Deciders>" --prd docs/prd/<dir>`.
