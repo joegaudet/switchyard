@@ -52,8 +52,13 @@
     "@switchyard-ts/core": "workspace:^"
   },
   "devDependencies": {
+    "@harnessed-ts/core": "^0.11.0",
+    "@harnessed-ts/dom": "^0.11.0",
+    "@harnessed-ts/should": "^0.11.0",
     "@real-enums/core": "^2.2.0",
-    "@switchyard-ts/core": "workspace:^"
+    "@switchyard-ts/core": "workspace:^",
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/user-event": "^14.6.13"
   },
   "dependencies": {
     "@sindresorhus/is": "^8.1.0",
