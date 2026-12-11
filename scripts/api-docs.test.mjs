@@ -17,6 +17,7 @@ const packages = [
   'harnessed',
   'interop',
   'inspector',
+  'otel',
   'cli',
   'eslint-plugin',
   'skills',

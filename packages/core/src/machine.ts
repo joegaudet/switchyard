@@ -262,7 +262,7 @@ function compile(ctor: typeof Machine, self: object | undefined): Compiled {
   for (const d of decorations)
     if (reserved.includes(d.key))
       throw new Error(
-        `${ctor.name}: "${d.key}" is part of the Machine API; rename the decorated method`,
+        `${machineName(ctor)}: "${d.key}" is part of the Machine API; rename the decorated method`,
       )
   const paths = new Map<State, string[]>()
   const nodes = new Map<string, StateConfig>()
@@ -307,7 +307,7 @@ function compile(ctor: typeof Machine, self: object | undefined): Compiled {
   }
   nodes.set('', config)
 
-  const name = ctor.name
+  const name = machineName(ctor)
   const pathOf = (s: State, region: string | undefined): string => {
     const all = (paths.get(s) ?? []).filter(
       p => !region || p === region || p.startsWith(`${region}.`),
@@ -406,7 +406,7 @@ function compile(ctor: typeof Machine, self: object | undefined): Compiled {
       let child: Machine<unknown> | undefined
       const invocation: InvokeConfig = {
         id: d.invoke.id ?? d.key,
-        src: ({ signal }) => {
+        src: named(({ signal }) => {
           const result = (self as Record<string, (s: AbortSignal) => unknown> | undefined)?.[
             d.key
           ]?.(signal)
@@ -414,7 +414,7 @@ function compile(ctor: typeof Machine, self: object | undefined): Compiled {
             return configured.track && result instanceof Promise ? configured.track(result) : result
           child = result
           return Machine[INTERNAL].adopt(self as Machine<unknown>, child, systemId, invocation.id!)
-        },
+        }, d.key),
         output: () => (child as { output?: unknown } | undefined)?.output,
         ...(onDone ? { onDone: { target: pathOf(onDone, region) } } : {}),
         ...(onError ? { onError: { target: pathOf(onError, region) } } : {}),
@@ -496,6 +496,11 @@ export interface Configuration {
   track?: (<T>(promise: Promise<T>) => Promise<T>) | undefined
   /** Replaces the English text of development warnings and the `strict` error, per message. */
   messages?: Partial<Messages> | undefined
+  /**
+   * Sees every machine one time, when its interpreter is made and before it starts.
+   * `@switchyard-ts/otel` attaches its tracing here.
+   */
+  observe?: ((machine: Machine<unknown>) => void) | undefined
 }
 
 /** The library's own messages. Each takes the machine class name first. */
@@ -631,7 +636,7 @@ export function waitFor<M extends Machine<unknown>>(
       handle = timers.setTimeout(
         () =>
           settle(() =>
-            reject(new Error(`${machine.constructor.name}: waitFor timed out after ${timeout}ms`)),
+            reject(new Error(`${machineName(machine)}: waitFor timed out after ${timeout}ms`)),
           ),
         timeout,
       )
@@ -646,7 +651,23 @@ export async function toPromise<M extends Machine<unknown>>(machine: M): Promise
 
 const INTERNAL = Symbol('switchyard.internal')
 
+/**
+ * A machine's name, for telemetry and for the library's messages: the class's own
+ * `static machineName`, or the class name. Takes the class or an instance.
+ */
+export function machineName(
+  machine: Machine<unknown> | (abstract new (...args: never[]) => Machine<unknown>),
+): string {
+  const ctor = (isFunction(machine) ? machine : machine.constructor) as typeof Machine
+  return (Object.hasOwn(ctor, 'machineName') && ctor.machineName) || ctor.name
+}
+
 export abstract class Machine<S = State> {
+  /**
+   * A name that a minifier keeps, where it renames the class: `static machineName = 'Fetch'`.
+   * Telemetry and the library's messages use it. A subclass does not inherit it.
+   */
+  static machineName?: string
   /** Throw on an event the current state does not handle, instead of warning. */
   static strict = false
   /** The root state enum, when it cannot be inferred from the decorators. */
@@ -716,7 +737,7 @@ export abstract class Machine<S = State> {
   restore(snapshot: MachineSnapshot): this {
     const ctor = this.constructor as typeof Machine
     const message = checkSnapshot(ctor, snapshot)
-    if (message) throw new Error(`${ctor.name}: ${message}`)
+    if (message) throw new Error(`${machineName(ctor)}: ${message}`)
     for (const k of ctor.persist ?? [])
       if (snapshot.context && k in snapshot.context)
         (this as unknown as Record<string, unknown>)[k] = snapshot.context[k]
@@ -734,16 +755,19 @@ export abstract class Machine<S = State> {
     if (!this.#interpreter) {
       const ctor = this.constructor as typeof Machine
       this.#compiled = compile(ctor, this)
+      const name = machineName(ctor)
       this.#interpreter = createInterpreter(this.#compiled.config, {
+        name,
         ...((ctor.clock ?? configured.clock) ? { clock: (ctor.clock ?? configured.clock)! } : {}),
         delays: this.#compiled.delays,
         onUnhandled: event => {
-          const text = message('unhandled')(ctor.name, event.type, this.#describeState())
+          const text = message('unhandled')(name, event.type, this.#describeState())
           if (ctor.strict) throw new Error(text)
           if (dev) console.warn(text)
         },
       })
       this.#interpreter.subscribe(() => configured.reactivity?.dirty(this))
+      configured.observe?.(this as Machine<unknown>)
     }
     return this.#interpreter
   }
@@ -785,7 +809,7 @@ export abstract class Machine<S = State> {
   get can(): Can<S> {
     const i = this.#i
     const { events, paths } = this.#compiled!
-    const { name } = this.constructor
+    const name = machineName(this)
     configured.reactivity?.consume(this)
     const reach: CanEnter<S> = (state, options = {}) => {
       // Only a State type-checks as StatesOf<S>; TypeScript can't see that through a generic S.
@@ -843,13 +867,13 @@ export abstract class Machine<S = State> {
     const spawned = this.#spawned.get(id)
     if (spawned) return spawned.send(event, ...args)
     if (!this.#i.sendTo(id, { type: event, args }) && dev)
-      console.warn(message('noActor')(this.constructor.name, id, event))
+      console.warn(message('noActor')(machineName(this), id, event))
   }
 
   /** Sends an event to the machine that spawned or invoked this one. */
   sendParent(event: string, ...args: unknown[]): void {
     if (this.#parent) this.#parent.send(event, ...args)
-    else if (dev) console.warn(message('noParent')(this.constructor.name, event))
+    else if (dev) console.warn(message('noParent')(machineName(this), event))
   }
 
   /** Actors registered by systemId anywhere in this machine's tree. */
@@ -888,7 +912,7 @@ export abstract class Machine<S = State> {
     )
       for (const key of Object.getOwnPropertyNames(o))
         if (Object.getOwnPropertyDescriptor(o, key)?.value === type) return key
-    throw new Error(`${type.name || 'That function'} is not a method of ${this.constructor.name}`)
+    throw new Error(`${type.name || 'That function'} is not a method of ${machineName(this)}`)
   }
 
   /** Streams the interpreter's events, microsteps and snapshots. Does not start the machine. */

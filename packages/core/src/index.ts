@@ -9,6 +9,7 @@ export {
   HistoryTarget,
   invoke,
   Machine,
+  machineName,
   not,
   onEntry,
   onExit,

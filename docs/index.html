@@ -271,7 +271,7 @@ img{max-width:100%;height:auto}
 .kb-row .kb-rungs li:last-child a{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
 </style><!-- /skillsaw:style -->
   </head>
-  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Plan","projects":[{"title":"Switchyard: plan","href":"#p-prd-2026-11-21-switchyard-plan","docs":[{"key":"prd/2026-11-21-switchyard-plan","label":"PRD","title":"Switchyard: plan","href":"https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Switchyard knowledge base","publicBase":"https://ember-workbench.dev/switchyard","links":[{"kind":"public","url":"https://ember-workbench.dev/switchyard/docs/index.html"}]}</script><!-- /skillsaw:crumbs -->
+  <body class="kb"><!-- skillsaw:crumbs --><nav class="sk-crumbs" aria-label="Breadcrumb"><ol><li><a href="https://ember-workbench.dev/knowledge-base/">Ember Workbench</a></li></ol></nav><style>.sk-crumbs{max-width:1180px;margin:0 auto;padding:12px max(16px,env(safe-area-inset-left,0px)) 0;font-size:13px;color:var(--muted)}.sk-crumbs ol{display:flex;flex-wrap:wrap;gap:4px;list-style:none;margin:0;padding:0}.sk-crumbs li+li::before{content:"\203A";margin-right:4px;color:var(--muted)}.sk-crumbs a{color:var(--accent);text-decoration:none}.sk-crumbs a:hover{text-decoration:underline}.sk-crumbs [aria-current]{color:var(--muted)}</style><script type="application/json" class="sk-nav">{"here":"tree","kb":"#","groups":[{"title":"Plan","projects":[{"title":"Switchyard: plan","href":"#p-prd-2026-11-21-switchyard-plan","docs":[{"key":"prd/2026-11-21-switchyard-plan","label":"PRD","title":"Switchyard: plan","href":"https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html"},{"key":"adr/0001-otel-hooks","label":"ADR","title":"Telemetry reads the inspect stream; OpenTelemetry is the package @switchyard-ts/otel","href":"https://ember-workbench.dev/switchyard/docs/adr/0001-otel-hooks/index.html"}]}]}]}</script><script type="application/json" class="sk-share">{"key":"tree","title":"Switchyard knowledge base","publicBase":"https://ember-workbench.dev/switchyard","links":[{"kind":"public","url":"https://ember-workbench.dev/switchyard/docs/index.html"}]}</script><!-- /skillsaw:crumbs -->
     <!-- `skillsaw tree build` writes this page from the pages and tree.json. Do not edit it: edit tree.json, then build. -->
     <div class="shell">
       <nav class="toc" aria-label="Pages"></nav>
@@ -279,7 +279,7 @@ img{max-width:100%;height:auto}
         <!-- For the readers of the index: the title, the summary and the meta of the page. -->
         <header hidden>
           <h1>Switchyard knowledge base</h1>
-          <p class="lead">1 page in 1 group.</p>
+          <p class="lead">2 pages in 1 group.</p>
           <dl class="meta">
             <div>
               <dt>Status</dt>
@@ -291,7 +291,7 @@ img{max-width:100%;height:auto}
             </div>
             <div>
               <dt>Last change</dt>
-              <dd data-meta="date">2026-12-05</dd>
+              <dd data-meta="date">2026-12-11</dd>
             </div>
           </dl>
         </header>
@@ -302,7 +302,7 @@ img{max-width:100%;height:auto}
 <p class="kb-lead">A statechart library for Ember.</p>
 <div class="kb-row" data-kind="one-pager"><h3>Feature one-pagers</h3><p class="kb-none">None yet</p></div>
 <div class="kb-row" data-kind="prd"><h3>Product requirements</h3><ul><li><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a> <span class="tag">Building</span><p>Changed 2026-12-05.</p></li></ul></div>
-<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><p class="kb-none">None yet</p></div>
+<div class="kb-row" data-kind="adr"><h3>Architecture decision records</h3><ul><li><a href="https://ember-workbench.dev/switchyard/docs/adr/0001-otel-hooks/index.html">Telemetry reads the inspect stream; OpenTelemetry is the package @switchyard-ts/otel</a> <span class="tag">Proposed</span><p>The interpreter reports telemetry facts on inspect(), and the new package @switchyard-ts/otel makes OpenTelemetry spans and events from them. 3 options · changed 2026-12-11.</p></li></ul></div>
 <div class="kb-row" data-kind="walkthrough"><h3>Walkthroughs</h3><p class="kb-none">None yet</p></div>
 </section>
         <section class="kb-pane" id="whats-new" aria-labelledby="whats-new-h">
@@ -319,7 +319,8 @@ img{max-width:100%;height:auto}
                 </tr>
               </thead>
               <tbody>
-                <tr><td>2026-12-05</td><td><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a></td><td>Joe Gaudet (agent)</td><td>Decision 36 changed: the release uses the Ember Workbench release kit. OIDC comes first, and an optional NPM_TOKEN secret is the fallback. Joe agreed.</td></tr>
+                <tr><td>2026-12-11</td><td><a href="https://ember-workbench.dev/switchyard/docs/adr/0001-otel-hooks/index.html">Telemetry reads the inspect stream; OpenTelemetry is the package @switchyard-ts/otel</a></td><td>Joe Gaudet</td><td>Proposed.</td></tr>
+<tr><td>2026-12-05</td><td><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a></td><td>Joe Gaudet (agent)</td><td>Decision 36 changed: the release uses the Ember Workbench release kit. OIDC comes first, and an optional NPM_TOKEN secret is the fallback. Joe agreed.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a></td><td>Joe Gaudet</td><td>Commit ebb5149: Use the skillsaw livery of the repo on the design page (#37)</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a></td><td>Joe Gaudet (agent)</td><td>Converted from SWITCHYARD_PLAN.md to this page. The text is the text of the Markdown file.</td></tr>
 <tr><td>2026-12-04</td><td><a href="https://ember-workbench.dev/switchyard/docs/prd/2026-11-21-switchyard-plan/index.html">Switchyard: plan</a></td><td>Joe Gaudet (agent)</td><td>Status Building: @switchyard-ts/core 0.6.0 is on npm, and 1.0 is not released. Phase 11 says that 1.0 ships when the conformance suite and the xstate feature matrix are fully green.</td></tr>
@@ -337,7 +338,7 @@ img{max-width:100%;height:auto}
             </table>
           </div>
         </section>
-        <p class="foot">Built by skillsaw from 1 page and tree.json.</p>
+        <p class="foot">Built by skillsaw from 2 pages and tree.json.</p>
       </main>
     </div>
     <!-- skillsaw:script --><script>

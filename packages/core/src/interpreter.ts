@@ -108,20 +108,58 @@ export interface Snapshot {
   history?: Record<string, string[]>
 }
 
+/**
+ * What `inspect()` streams. The `@xstate.*` events are xstate's; the `@switchyard.*` ones are
+ * notices that xstate does not have. A name (`guard`, `actions`, `action`, `src`) is the
+ * function's `name`, as diagrams label it, and is absent when the function has none.
+ */
 export type InspectionEvent =
   | { type: '@xstate.event'; event: EventObject }
   | {
       type: '@xstate.microstep'
       event: EventObject
-      transitions: { source: string; targets: string[] }[]
+      transitions: { source: string; targets: string[]; guard?: string; actions?: string[] }[]
     }
   | { type: '@xstate.snapshot'; configuration: string[]; status: Status }
+  /** An invoked actor is about to start. `state` is the path of the state that invokes it. */
+  | { type: '@switchyard.invoke.start'; id: string; state: string; src?: string }
+  /**
+   * The actor ended, one time for each start: `done` and `error` as its done and error events,
+   * `cancel` when its state exited or the machine stopped first.
+   */
+  | {
+      type: '@switchyard.invoke.end'
+      id: string
+      state: string
+      outcome: 'done' | 'error' | 'cancel'
+      /** With `error`: what the actor threw or rejected with. */
+      error?: unknown
+    }
+  /**
+   * A guard ran while the machine selected transitions (never for a `can()` probe). `always`
+   * marks an eventless transition, whose guard runs again after each event.
+   */
+  | {
+      type: '@switchyard.guard'
+      event: EventObject
+      source: string
+      targets: string[]
+      guard?: string
+      passed: boolean
+      always: boolean
+    }
+  /** An external event that no transition handled. `configuration` is the active state paths. */
+  | { type: '@switchyard.unhandled'; event: EventObject; configuration: string[] }
+  /** An action threw. The machine raises `error.execution` as before. */
+  | { type: '@switchyard.action.error'; event: EventObject; action?: string; error: unknown }
 
 export type MachineConfig = StateConfig
 
 export type Status = 'idle' | 'active' | 'done' | 'stopped'
 
 export interface Interpreter {
+  /** The machine's name, from the `name` option. Telemetry labels the machine with it. */
+  readonly name: string | undefined
   readonly status: Status
   /** Active state paths in document order. */
   readonly configuration: string[]
@@ -176,6 +214,8 @@ interface Transition {
 }
 
 export interface InterpreterOptions {
+  /** A stable name for the machine. The interpreter only carries it, for inspectors to read. */
+  name?: string
   /** Called for an external event that no transition handles. */
   onUnhandled?(event: EventObject): void
   /** Timers for `after`. Defaults to the global setTimeout; tests pass `manualClock()`. */
@@ -238,20 +278,26 @@ export function createInterpreter(
     },
   }
 
+  // Every call site checks `inspectors.size` first, so a machine that nothing inspects builds
+  // no inspection event.
   function inspect(e: InspectionEvent) {
     for (const listener of [...inspectors]) listener(e)
   }
 
   // SCXML 5.10.2: an error stops the rest of its block and raises error.execution.
   function run(actions: Action[]) {
+    let i = 0
     try {
-      for (const action of actions) action(event, api)
+      for (; i < actions.length; i++) actions[i]!(event, api)
     } catch (error) {
+      if (inspectors.size)
+        inspect({ type: '@switchyard.action.error', event, ...named('action', actions[i]), error })
       internalQueue.push({ type: 'error.execution', error })
     }
   }
 
   const interpreter: Interpreter = {
+    name: options.name,
     get status() {
       return status
     },
@@ -392,7 +438,8 @@ export function createInterpreter(
   }
 
   function notify() {
-    inspect({ type: '@xstate.snapshot', configuration: interpreter.configuration, status })
+    if (inspectors.size)
+      inspect({ type: '@xstate.snapshot', configuration: interpreter.configuration, status })
     for (const listener of [...listeners]) listener(interpreter)
   }
 
@@ -422,22 +469,37 @@ export function createInterpreter(
     let stop = () => {}
     let send = (e: EventObject) => receivers.forEach(r => r(e))
     const live = () => !controller.signal.aborted && actors.get(id) === actor
-    const finish = (e: EventObject) => {
+    const ended = (outcome: 'done' | 'error' | 'cancel', error?: unknown) => {
+      if (!inspectors.size) return
+      const type = '@switchyard.invoke.end'
+      inspect({ type, id, state: node.id, outcome, ...(outcome === 'error' ? { error } : {}) })
+    }
+    const finish = (e: EventObject, outcome: 'done' | 'error') => {
       if (!live()) return
       actors.delete(id)
+      ended(outcome, e['error'])
       interpreter.send(e)
     }
-    const done = (output: unknown) => finish({ type: `xstate.done.actor.${id}`, output })
-    const fail = (error: unknown) => finish({ type: `xstate.error.actor.${id}`, error })
+    const done = (output: unknown) => finish({ type: `xstate.done.actor.${id}`, output }, 'done')
+    const fail = (error: unknown) => finish({ type: `xstate.error.actor.${id}`, error }, 'error')
+    // Only a live actor is stopped: `cancel` and `halt` take it from `actors` as they stop it.
     const actor: Actor = {
       node,
       stop: () => {
         controller.abort()
         stop()
+        ended('cancel')
       },
       send: e => send(e),
     }
     actors.set(id, actor)
+    if (inspectors.size)
+      inspect({
+        type: '@switchyard.invoke.start',
+        id,
+        state: node.id,
+        ...named('src', config.src),
+      })
     let result: unknown
     try {
       result = config.src({
@@ -507,11 +569,19 @@ export function createInterpreter(
   function drain() {
     while (status === 'active' && externalQueue.length) {
       event = externalQueue.shift()!
-      inspect({ type: '@xstate.event', event })
+      if (inspectors.size) inspect({ type: '@xstate.event', event })
       tookTransition = false
       const enabled = selectTransitions(event)
       if (enabled.length) microstep(enabled)
-      else options.onUnhandled?.(event)
+      else {
+        if (inspectors.size)
+          inspect({
+            type: '@switchyard.unhandled',
+            event,
+            configuration: interpreter.configuration,
+          })
+        options.onUnhandled?.(event)
+      }
       runToStable()
       endMacrostep()
       if (tookTransition) notify()
@@ -525,7 +595,7 @@ export function createInterpreter(
       if (!enabled.length) {
         if (!internalQueue.length) return
         event = internalQueue.shift()!
-        inspect({ type: '@xstate.event', event })
+        if (inspectors.size) inspect({ type: '@xstate.event', event })
         enabled = selectTransitions(event)
       }
       if (enabled.length) microstep(enabled)
@@ -536,12 +606,23 @@ export function createInterpreter(
   // A probe (`can`) only asks: a guard that throws there is false, and raises nothing.
   function passes(t: Transition, e: EventObject, probe: boolean): boolean {
     if (!t.guard) return true
+    let passed = false
     try {
-      return t.guard(e)
+      passed = t.guard(e)
     } catch (error) {
       if (!probe) internalQueue.push({ type: 'error.execution', error })
-      return false
     }
+    if (!probe && inspectors.size)
+      inspect({
+        type: '@switchyard.guard',
+        event: e,
+        source: t.source.id,
+        targets: t.targets.map(n => n.id),
+        ...named('guard', t.guard),
+        passed: Boolean(passed),
+        always: t.event === undefined,
+      })
+    return passed
   }
 
   function selectTransitions(e: EventObject | undefined, probe = false): Transition[] {
@@ -588,7 +669,15 @@ export function createInterpreter(
       inspect({
         type: '@xstate.microstep',
         event,
-        transitions: enabled.map(t => ({ source: t.source.id, targets: t.targets.map(n => n.id) })),
+        transitions: enabled.map(t => {
+          const actions = t.actions.map(a => a.name).filter(Boolean)
+          return {
+            source: t.source.id,
+            targets: t.targets.map(n => n.id),
+            ...named('guard', t.guard),
+            ...(actions.length ? { actions } : {}),
+          }
+        }),
       })
     exitStates(enabled)
     for (const t of enabled) if (status === 'active') run(t.actions)
@@ -797,6 +886,10 @@ function build(config: MachineConfig): Node {
   }
   return root
 }
+
+// `{ [key]: fn.name }` for an inspection event, or nothing when the function has no name.
+const named = <K extends string>(key: K, fn: { name: string } | undefined) =>
+  (fn?.name ? { [key]: fn.name } : {}) as { [P in K]?: string }
 
 const afterEvent = (delay: string, n: Node) => `xstate.after.${delay}.${n.id || '(root)'}`
 

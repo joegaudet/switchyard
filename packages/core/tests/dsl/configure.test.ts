@@ -3,10 +3,26 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { configure, manualClock, type Configuration } from '../../src/index.js'
 import { Fetch, FetchState, Job, Worker } from './machines.standard.js'
 
-const reset: Configuration = { reactivity: undefined, clock: undefined, track: undefined }
+const reset: Configuration = {
+  reactivity: undefined,
+  clock: undefined,
+  track: undefined,
+  observe: undefined,
+}
 afterEach(() => configure(reset))
 
 describe('configure', () => {
+  it('observe: sees each machine one time, before it starts', () => {
+    const seen: string[] = []
+    configure({ observe: m => void seen.push(`${m.constructor.name} ${m.status}`) })
+    const m = new Fetch()
+    expect(seen).toEqual([])
+    m.start()
+    m.fetch()
+    new Worker().begin()
+    expect(seen).toEqual(['Fetch idle', 'Worker idle'])
+  })
+
   it('reactivity: reads consume the machine, and each transition dirties it', () => {
     const log: string[] = []
     configure({

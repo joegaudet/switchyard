@@ -2,6 +2,13 @@
   "issues": {},
   "items": {},
   "pages": {
+    "adr/0001-otel-hooks": {
+      "kind": "adr",
+      "onePager": null,
+      "path": "docs/adr/0001-otel-hooks/index.html",
+      "title": "Telemetry reads the inspect stream; OpenTelemetry is the package @switchyard-ts/otel",
+      "tracker": null
+    },
     "prd/2026-11-21-switchyard-plan": {
       "kind": "prd",
       "onePager": null,
