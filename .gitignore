@@ -17,3 +17,6 @@ machine.html
 # The stories page (Jig), built from test-app by `pnpm stories:build`.
 docs/site/stories/
 test-app/dist-jig/
+
+# Built by packages/cli/lib/build-registry.mjs (the build and prepack scripts of @switchyard-ts/cli).
+packages/cli/registry/

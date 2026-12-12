@@ -161,6 +161,9 @@ Commands:
   design check <dir>    Type-check a design, check its words and run its tours
   design build <dir>    Write <dir>/machine.html, one page that runs the machine
                         (--out <file>, --artifact <file> for the claude.ai copy)
+  add <parts...>        Copy the source of a part into your Ember app (see add --help)
+  list                  Show the parts that add can copy
+  --version             Show the version
 
 Options:
   --export <Name>       Which Machine export to use (default: the first)

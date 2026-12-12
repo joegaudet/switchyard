@@ -30,6 +30,8 @@ export default class UserCard extends Component &lbrace;
 &lt;template&gt;
   \{{#let (machineResource Fetch) as |fetch|}}…\{{/let}}
 &lt;/template&gt;</code></pre>
+  <p>To change it, copy its source into your app (<a href="#/copy">Copy the source</a>):</p>
+  <pre><code class="language-bash">npx @switchyard-ts/cli add resource</code></pre>
   <h2>Decorators</h2>
   <p>
     Ember apps compile decorators with decorator-transforms (legacy semantics). Switchyard's

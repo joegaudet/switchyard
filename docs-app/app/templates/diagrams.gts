@@ -22,6 +22,8 @@ topology(uploader)                 // the live tree of spawned and invoked machi
     Try it in the
     <a href="https://ember-workbench.dev/switchyard/stories/#/story/Switchyard/Debug">Debug story</a>.
   </p>
+  <p>To change its markup, copy its source into your app (<a href="#/copy">Copy the source</a>):</p>
+  <pre><code class="language-bash">npx @switchyard-ts/cli add debug</code></pre>
   <h2>From the command line, or at build time</h2>
   <pre><code class="language-bash">npx switchyard diagram app/machines/fetch.ts --legacy                 # Mermaid
 npx switchyard diagram app/machines/fetch.ts --legacy --format svg > fetch.svg

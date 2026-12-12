@@ -24,7 +24,7 @@ const group = (title: string, ...items: [route: string, title: string][]) => ({
 })
 
 export const pages = [
-  group('Start', ['index', 'Getting started']),
+  group('Start', ['index', 'Getting started'], ['copy', 'Copy the source']),
   group(
     'The model',
     ['states', 'States'],
