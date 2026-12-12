@@ -20,6 +20,8 @@ with `static strict = true`). A decorated method must not have the name of a mem
 - [Design a machine](https://ember-workbench.dev/switchyard/guide/#/design): `switchyard design new|check|build`
   makes one interactive page from `machine.ts`, `design.ts` and `ui.html`. The page has a rendered
   UI, a live chart, live SCXML and each target. Its walkthroughs are also checks.
+- [Copy the source](https://ember-workbench.dev/switchyard/guide/#/copy): `npx @switchyard-ts/cli add <part>`
+  copies the source of a part into an Ember app: announcer, debug, resource, ember-concurrency, inspector
 - [API reference](https://ember-workbench.dev/switchyard/api/): every export of every package, from
   the latest release
 - [llms-full.txt](https://ember-workbench.dev/switchyard/api/llms-full.txt): this file followed by the
@@ -39,6 +41,6 @@ with `static strict = true`). A decorated method must not have the name of a mem
 - @switchyard-ts/harnessed: modelTests
 - @switchyard-ts/interop: toXState, fromXState, toClassSource, toScxml, fromScxml, toDrizzle, toPrisma, toRowCodec
 - @switchyard-ts/inspector: connectInspector (Stately Inspector)
-- @switchyard-ts/cli: `switchyard diagram|export|import`, `switchyard design new|check|build`; /vite; /design (defineDesign)
+- @switchyard-ts/cli: `switchyard diagram|export|import`, `switchyard design new|check|build`, `switchyard add|list` (copy the source of a part); /vite; /design (defineDesign)
 - @switchyard-ts/eslint-plugin: no-unreachable-state, no-unknown-guard, exhaustive-state-switch
 - @switchyard-ts/skills: `npx switchyard-skills` installs the `switchyard` and `switchyard-design` skills and the state machine rule

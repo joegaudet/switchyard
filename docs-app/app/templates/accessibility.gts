@@ -18,6 +18,8 @@ import AuthDemo from 'docs-app/components/demos/auth-demo'
   loggingIn="Signing in…"
   expired="Your session expired. Sign in again."
 }} /&gt;</code></pre>
+  <p>To change its markup, copy its source into your app (<a href="#/copy">Copy the source</a>):</p>
+  <pre><code class="language-bash">npx @switchyard-ts/cli add announcer</code></pre>
   <h2>Move focus on entry when the page changes</h2>
   <p>
     A step can replace the content that the user was on (a wizard step, an error screen). When it

@@ -14,4 +14,6 @@ import &lbrace; connectInspector &rbrace; from '@switchyard-ts/inspector'
 
 connectInspector(this.fetch, createBrowserInspector())</code></pre>
   <p>The machine, and each machine that it spawns or invokes, appears live in the inspector.</p>
+  <p>To change what it sends, copy its source into your app (<a href="#/copy">Copy the source</a>):</p>
+  <pre><code class="language-bash">npx @switchyard-ts/cli add inspector</code></pre>
 </template>

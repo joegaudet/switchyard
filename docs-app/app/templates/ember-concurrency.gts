@@ -10,6 +10,8 @@ import SearchDemo from 'docs-app/components/demos/search-demo'
     <code>@switchyard-ts/ember-concurrency</code>.
   </p>
   <pre><code class="language-bash">pnpm add @switchyard-ts/ember-concurrency ember-concurrency</code></pre>
+  <p>Or copy the source of <code>perform()</code> into your app, so that you can change it (<a href="#/copy">Copy the source</a>):</p>
+  <pre><code class="language-bash">npx @switchyard-ts/cli add ember-concurrency</code></pre>
   <p>
     ember-concurrency's async-arrow tasks need its Babel transform in your app or addon:
     <code>'ember-concurrency/async-arrow-task-transform'</code> in the Babel plugins.
