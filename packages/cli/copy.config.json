@@ -1,0 +1,21 @@
+{
+  "command": "switchyard",
+  "config": "switchyard.json",
+  "path": "app/switchyard",
+  "noun": "part",
+  "sources": [
+    {
+      "package": "packages/ember",
+      "as": "",
+      "items": { "announcer": "announcer.gts", "debug": "debug.gts", "resource": "resource.ts" }
+    },
+    { "package": "packages/ember-concurrency", "items": { "ember-concurrency": "index.ts" } },
+    { "package": "packages/inspector", "items": { "inspector": "index.ts" } }
+  ],
+  "notes": [
+    {
+      "unless": "@switchyard-ts/ember",
+      "text": "The copies do not wire Switchyard into Ember. Install @switchyard-ts/ember and import it once, for tracking, lifetimes and test waiters (https://ember-workbench.dev/switchyard/guide/#/ember)."
+    }
+  ]
+}

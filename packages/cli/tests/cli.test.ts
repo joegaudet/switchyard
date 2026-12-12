@@ -1,4 +1,6 @@
-import { mkdtempSync, rmSync, writeFileSync } from 'node:fs'
+import { spawnSync } from 'node:child_process'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
@@ -99,6 +101,52 @@ describe('switchyard', () => {
       out: expect.stringMatching(/no Machine export "Nope".*Fetch/),
     })
     expect((await cli('frobnicate')).out).toMatch(/Usage: switchyard/)
+  })
+})
+
+// The built bin (`pnpm build` writes dist/ and registry/): `add`, `list` and `--version` go to
+// the copy engine in lib/, and the other commands stay as they were.
+describe('the switchyard bin', () => {
+  const pkg = fileURLToPath(new URL('..', import.meta.url))
+  const bin = (...argv: string[]) => {
+    const { status, stdout, stderr } = spawnSync(
+      process.execPath,
+      [join(pkg, 'dist/cli.js'), ...argv],
+      { cwd: mkdtempSync(join(tmpdir(), 'switchyard-bin-')), encoding: 'utf8' },
+    )
+    return { code: status, out: stdout, err: stderr }
+  }
+
+  it('list: the parts that add copies, from registry/', () => {
+    expect(bin('list')).toEqual({
+      code: 0,
+      out: 'announcer\ndebug\nember-concurrency\ninspector\nresource\n',
+      err: '',
+    })
+  })
+
+  it('--version: the version of the package', () => {
+    const { version } = JSON.parse(readFileSync(join(pkg, 'package.json'), 'utf8')) as {
+      version: string
+    }
+    expect(bin('--version')).toMatchObject({ code: 0, out: `${version}\n` })
+  })
+
+  it('add: copies a part into the app, and --dry-run writes nothing', () => {
+    const { code, out } = bin('add', 'announcer', '--dry-run')
+    expect(code).toBe(0)
+    expect(out).toContain('create     app/switchyard/announcer.gts')
+    expect(bin('add', 'nope')).toMatchObject({ code: 1, err: /Unknown part "nope"/ })
+  })
+
+  it('diagram, export, import and the usage still work', () => {
+    expect(bin('diagram', fixture('fetch.ts'))).toMatchObject({
+      code: 0,
+      out: expect.stringMatching(/^stateDiagram-v2\n/),
+    })
+    expect(bin('export', fixture('fetch.ts')).out).toContain('"id": "Fetch"')
+    expect(bin('import', fixture('door.scxml'), '--name', 'Door').out).toContain('class Door')
+    expect(bin('--help')).toMatchObject({ code: 0, out: expect.stringMatching(/add <parts/) })
   })
 })
 

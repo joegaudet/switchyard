@@ -1,7 +1,7 @@
 {
   "name": "@switchyard-ts/cli",
   "version": "0.8.1",
-  "description": "The switchyard command: diagrams, xstate/SCXML export and import from machine modules; plus a Vite plugin.",
+  "description": "The switchyard command: diagrams, xstate/SCXML export and import, and add, which copies the source of the Ember parts into your app; plus a Vite plugin.",
   "keywords": [
     "statechart",
     "cli",
@@ -37,14 +37,17 @@
   "files": [
     "dist",
     "assets",
+    "lib",
+    "registry",
     "CHANGELOG.md",
     "README.md",
     "LICENSE"
   ],
   "sideEffects": false,
   "scripts": {
-    "build": "tsup",
-    "test": "vitest run"
+    "build": "tsup && node lib/build-registry.mjs",
+    "prepack": "node lib/build-registry.mjs",
+    "test": "vitest run && node --test tests/*.test.mjs"
   },
   "publishConfig": {
     "access": "public"

@@ -39,7 +39,7 @@ Site and guide, with a live example on every page: **https://ember-workbench.dev
 | [`@switchyard-ts/harnessed`](packages/harnessed)                 | Model-based tests through harnessed                               |
 | [`@switchyard-ts/interop`](packages/interop)                     | xstate JSON and SCXML, both ways, codegen, Drizzle and Prisma     |
 | [`@switchyard-ts/inspector`](packages/inspector)                 | The Stately Inspector                                             |
-| [`@switchyard-ts/cli`](packages/cli)                             | `switchyard diagram\|export\|import\|design`, and a Vite plugin   |
+| [`@switchyard-ts/cli`](packages/cli)                             | `switchyard diagram\|export\|import\|design\|add`, a Vite plugin  |
 | [`@switchyard-ts/eslint-plugin`](packages/eslint-plugin)         | Unreachable states, unknown guards, non-exhaustive switches       |
 | [`@switchyard-ts/skills`](packages/skills)                       | The authoring and design skills for coding agents                 |
 

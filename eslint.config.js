@@ -9,6 +9,8 @@ export default tseslint.config(
       'docs/site/stories/**',
       '**/declarations/**',
       '**/.generated/**',
+      // Built by packages/cli/lib/build-registry.mjs: copies of the package sources.
+      'packages/cli/registry/**',
       // Ember build tooling, kept as ember-cli generates it.
       'test-app/config/**',
       'test-app/*.{mjs,cjs}',
@@ -99,6 +101,15 @@ export default tseslint.config(
       globals: { require: 'readonly', module: 'writable', __dirname: 'readonly' },
     },
     rules: { '@typescript-eslint/no-require-imports': 'off' },
+  },
+  {
+    // The copy engine of the CLI and its node:test files: plain Node modules, the same in each
+    // Ember Workbench library. No type information, so no project.
+    files: ['packages/cli/lib/*.mjs', 'packages/cli/tests/*.mjs'],
+    languageOptions: {
+      parserOptions: { projectService: false },
+      globals: { console: 'readonly', process: 'readonly' },
+    },
   },
   {
     files: ['scripts/*.mjs'],
